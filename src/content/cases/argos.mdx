@@ -1,0 +1,69 @@
+---
+title: 'Argos: o data lake que fez os sistemas da empresa conversarem'
+summary: 'Quatro sistemas de gestão sem integração viraram um painel único, atualizado de hora em hora, com conferência automática e acesso por perfil.'
+company: 'Empresa de saúde e segurança do trabalho'
+role: 'Analista de Dados e FP&A'
+period: 'ago/2025 – atual'
+stack: ['Python', 'FastAPI', 'SQLite', 'React', 'TypeScript', 'Supabase Auth', 'Claude Code', 'Codex']
+order: 1
+status: 'publicado'
+featured: true
+confidential: true
+highlights:
+  - { value: '4', label: 'fontes integradas' }
+  - { value: '17', label: 'telas com acesso por perfil' }
+  - { value: '1 h', label: 'intervalo de atualização em dias úteis' }
+---
+
+import ArgosDiagram from '../../components/ArgosDiagram.astro';
+
+{/* Antes de publicar: confirme com a Diretoria o que pode ser divulgado e se o nome da empresa pode aparecer. */}
+
+## Contexto e problema
+
+Quando cheguei, os números da empresa viviam espalhados: o ERP de saúde ocupacional de um lado, o CRM do outro, o PDV num terceiro lugar e o financeiro em planilhas. Nenhum sistema conversava com o outro. Cada um mostrava um pedaço, e ninguém via o todo.
+
+O nome veio daí. Na mitologia grega, Argos Panoptes era um gigante de cem olhos que nunca deixava de vigiar. A ideia era ter esse vigia para os dados da empresa.
+
+## O que eu construí
+
+<ArgosDiagram />
+
+- **Extração agendada** de cada fonte: APIs SOAP e REST do ERP, leitura em massa do CRM e leitura do PDV. As cargas rodam de hora em hora em dias úteis, além de rotinas diárias e mensais.
+- **Camadas bronze, silver e gold.** O retorno bruto fica guardado, os dados são padronizados e os resumos de cada tela são calculados na hora, com cache.
+- **API e interface próprias.** FastAPI no back-end, React e TypeScript no front-end, 17 telas e login com perfis. Quem garante o acesso é a API, não só a interface.
+- **Base para o FP&A.** O Argos sustenta o fechamento gerencial mensal, o DRE por unidade, as metas e o orçamento anual.
+
+## Meu papel e o papel da IA
+
+A arquitetura, as regras de negócio e as conferências foram decisões minhas. A IA entrou para acelerar a construção:
+
+- escrever as automações de atualização e os clientes de API;
+- integrar cada novo módulo que surgia no CRM;
+- corrigir erros e testar mudanças, como um beta-tester.
+
+No começo, usei Codex e Claude Code em paralelo, de propósito, para comparar. Em junho de 2026, no meu caso, o Claude Code passou a entregar mais e ficou como o agente principal de implementação, correção e testes.
+
+A regra que sigo: se eu não sei explicar por que o código está certo, ele não entra em produção.
+
+## Decisões difíceis
+
+### Nenhuma carga importante grava direto na base principal
+
+A carga extrai tudo para uma base temporária. Se alguma parte falhou, nada muda. Se a extração voltou vazia, o que existia é mantido. Se mudou, a versão anterior vai para o histórico e só então a nova entra. A comparação é feita por um hash das linhas.
+
+### Conferência cruzada automática
+
+O faturamento de cada cliente é comparado com o que foi cobrado, com tolerância de R$ 1. O que não bate vira alerta, e não surpresa na reunião.
+
+### Dados de saúde exigem cuidado desde o desenho
+
+A LGPD trata dado de saúde como sensível. O Argos só lê as fontes, nunca grava nelas. Relatórios saem agregados por empresa, unidade ou prestador. Documentos da rede credenciada são guardados como hash. Arquivos de trabalho com dados pessoais são apagados logo depois do uso.
+
+## Resultado
+
+[Descreva em 2 ou 3 frases o que mudou para a empresa, de preferência em percentual ou em tempo economizado. Ex.: "O fechamento mensal passou a ser entregue até o 6º dia útil, com cada número rastreável até a origem."]
+
+## O que eu faria diferente
+
+[Exemplos possíveis: versionar o código desde o primeiro dia; materializar as tabelas gold mais cedo; automatizar as cópias de segurança. Escolha o que for verdade para você, sem expor pendências internas.]

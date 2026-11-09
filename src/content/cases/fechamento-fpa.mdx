@@ -1,0 +1,46 @@
+---
+title: 'Fechamento gerencial em 6 dias úteis'
+summary: 'Um processo de fechamento mensal com DRE por unidade, metas e alertas de desvio, em que nenhum número sai sem ser validado na origem.'
+company: 'Empresa de saúde e segurança do trabalho'
+role: 'Analista de Dados e FP&A'
+period: '2026'
+stack: ['FP&A', 'DRE gerencial', 'Python', 'Argos']
+order: 3
+status: 'publicado'
+featured: true
+confidential: true
+highlights:
+  - { value: 'DU6', label: 'prazo do DRE aprovado' }
+  - { value: '≥ 5%', label: 'desvio que vira alerta' }
+---
+
+{/* Rascunho: descreva o método, nunca valores, retiradas ou resultados da empresa. */}
+
+## Contexto e problema
+
+[Como era o fechamento antes: planilhas, prazos, quantas fontes.]
+
+## O que eu construí
+
+- Um calendário de fechamento do 1º ao 6º dia útil, com o que cada área entrega e quando.
+- Importação das despesas e da folha no Argos, com classificação e rateio por unidade.
+- DRE por unidade de negócio e relatório gerencial com alerta para todo desvio de 5% ou mais contra meta ou orçamento.
+- Metas mensais por área e orçamento anual cadastrados no Argos, com histórico.
+
+## Decisões difíceis
+
+### Validar na origem antes de divulgar
+
+Cada total é conferido no sistema que o gerou: receitas no ERP e no PDV, despesas na planilha de contas a pagar, folha no resumo do RH, vendas no CRM. Se não bate, corrige-se na origem e valida-se de novo.
+
+### Informação restrita tem caminho próprio
+
+Os relatórios enviados à diretoria não levam dados pessoais nem informação restrita fora do grupo autorizado.
+
+## Resultado
+
+[Ex.: primeiro fechamento entregue no prazo, ou quantos meses seguidos dentro do DU6.]
+
+## O que eu faria diferente
+
+[Uma lição honesta.]

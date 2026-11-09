@@ -1,0 +1,20 @@
+{
+  "name": "portfolio-lucas",
+  "version": "1.0.0",
+  "description": "Portfólio de cases de Lucas Vicente",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.3",
+    "astro": "^7.4.8"
+  },
+  "type": "module",
+  "private": true
+}

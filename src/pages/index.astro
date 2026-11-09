@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import CaseCard from '../components/CaseCard.astro';
+import { getPublishedCases } from '../lib/cases';
+
+const cases = await getPublishedCases();
+const featured = cases.filter((c) => c.data.featured).slice(0, 3);
+---
+
+<Base>
+  <section class="hero container">
+    <p class="eyebrow">Analista de Dados & FP&A</p>
+    <h1>Eu desenho a arquitetura.<br />A IA acelera a construção.</h1>
+    <p class="lead muted">
+      Construo sistemas de dados que viram decisão: integrações com ERP e CRM, data lakes em produção e
+      automações com IA feitas com método.
+    </p>
+    <div class="hero__actions">
+      <a class="button button--primary" href="/cases/">Ver cases</a>
+      <a class="button button--ghost" href="/contato/">Falar comigo</a>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>Cases em destaque</h2>
+    <div class="grid">
+      {featured.map((entry) => <CaseCard entry={entry} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-16) var(--space-12);
+  }
+  .eyebrow {
+    color: var(--color-accent);
+    font-weight: 600;
+    margin: 0 0 var(--space-4);
+  }
+  h1 {
+    font-size: var(--text-3xl);
+    max-width: 18ch;
+  }
+  .lead {
+    font-size: var(--text-lg);
+    max-width: 40rem;
+  }
+  .hero__actions {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: var(--text-xl);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--space-6);
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPublishedCases } from '../../lib/cases';
+
+export async function getStaticPaths() {
+  const cases = await getPublishedCases();
+  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, summary, company, role, period, stack, highlights, confidential, repo } = entry.data;
+const { Content } = await render(entry);
+---
+
+<Base title={title} description={summary}>
+  <article class="container case">
+    <a href="/cases/" class="back">← Todos os cases</a>
+
+    <header class="case__header">
+      <p class="muted meta">{company} · {role} · {period}</p>
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+      <ul class="stack">
+        {stack.map((item) => <li class="tag">{item}</li>)}
+      </ul>
+      {repo && (
+        <a class="button button--ghost" href={repo}>
+          Ver código no GitHub
+        </a>
+      )}
+    </header>
+
+    {
+      highlights.length > 0 && (
+        <dl class="highlights">
+          {highlights.map((h) => (
+            <div>
+              <dt>{h.value}</dt>
+              <dd class="muted">{h.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    {
+      confidential && (
+        <aside class="notice">
+          Projeto de propriedade da empresa. Este case descreve o método e a arquitetura; dados, código e
+          detalhes internos foram omitidos.
+        </aside>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-block: var(--space-12);
+  }
+  .back {
+    font-size: var(--text-sm);
+  }
+  .case__header {
+    margin-top: var(--space-6);
+    max-width: var(--prose-width);
+  }
+  .meta {
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .lead {
+    font-size: var(--text-lg);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-8) 0;
+    max-width: var(--prose-width);
+  }
+  .highlights div {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .highlights dt {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+  .highlights dd {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .notice {
+    max-width: var(--prose-width);
+    padding: var(--space-4);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 4px;
+    font-size: var(--text-sm);
+  }
+</style>

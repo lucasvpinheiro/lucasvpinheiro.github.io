@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Experimentos menores. Troque `status` para "pronto" e preencha `href` quando publicar.
+const experiments = [
+  { title: 'RAG por área', text: 'Demonstração com documentos fictícios: uma base por área responde melhor que uma base única.', status: 'em breve', href: '' },
+  { title: 'Skill de exemplo para Claude Code', text: 'Como transformar um processo repetido numa skill que a IA chama sozinha.', status: 'em breve', href: '' },
+  { title: 'Dashboard de uso de IA', text: 'Usuários ativos, uso por área e custo por usuário ativo, com dados de exemplo.', status: 'em breve', href: '' },
+  { title: 'Codex × Claude Code num projeto real', text: 'O que aprendi usando os dois em paralelo durante meses.', status: 'em breve', href: '' },
+];
+---
+
+<Base title="Laboratório" description="Experimentos menores com dados e IA aplicada.">
+  <section class="container page">
+    <h1>Laboratório</h1>
+    <p class="muted intro">Experimentos menores com IA aplicada. Tudo com dados fictícios.</p>
+    <div class="grid">
+      {
+        experiments.map((e) => (
+          <article class="item">
+            <span class="tag">{e.status}</span>
+            <h2>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h2>
+            <p class="muted">{e.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-12);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .intro {
+    margin-bottom: var(--space-8);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-6);
+  }
+  .item {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .item h2 {
+    font-size: var(--text-lg);
+    margin: var(--space-3) 0 var(--space-2);
+  }
+  .item p {
+    margin: 0;
+  }
+</style>

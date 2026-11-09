@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Preencha o e-mail e o usuário do GitHub antes de publicar.
+const links = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/lucas-vicente-028a4514a/' },
+  { label: 'E-mail', href: 'mailto:SEU-EMAIL-PROFISSIONAL' },
+  { label: 'GitHub', href: 'https://github.com/SEU-USUARIO' },
+  { label: 'Currículo (PDF)', href: '/curriculo-lucas-vicente.pdf' },
+];
+---
+
+<Base title="Contato">
+  <section class="container page">
+    <h1>Vamos conversar</h1>
+    <p class="muted">Aberto a vagas em dados, remotas ou híbridas.</p>
+    <ul class="links">
+      {links.map((l) => <li><a class="button button--ghost" href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-12);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-8);
+  }
+</style>
