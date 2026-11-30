@@ -1,24 +1,52 @@
 ---
 title: 'Mini-Argos: a arquitetura do Argos em código aberto'
-summary: 'Uma versão pequena e pública do Argos, com dados fictícios: extração, camadas bronze/silver/gold, API e painel.'
+summary: 'Uma versão pequena e pública do Argos, com dados fictícios: três fontes paginadas, camadas bronze/silver/gold, carga protegida, conferência entre sistemas, API e painel.'
 company: 'Projeto pessoal'
 role: 'Autor'
 period: '2026'
-stack: ['Python', 'FastAPI', 'SQLite', 'React']
+stack: ['Python', 'FastAPI', 'SQLite', 'GitHub Actions', 'Claude Code']
 order: 4
-status: 'rascunho'
+status: 'publicado'
 featured: false
 confidential: false
-highlights: []
-# repo: 'https://github.com/lucasvpinheiro/mini-argos'
+highlights:
+  - { value: '3', label: 'fontes fictícias, cada uma no seu formato' }
+  - { value: '5%', label: 'de diferença entre sistemas vira alerta' }
+  - { value: '10', label: 'testes conferindo cada decisão' }
+repo: 'https://github.com/lucasvpinheiro/mini-argos'
+cover: '../../assets/cases/mini-argos-painel.webp'
+coverAlt: 'Painel do Mini-Argos com dados fictícios: indicadores do mês comparados ao mês anterior, velocímetros de cobrado contra faturado por unidade e gráfico de faturamento mensal'
+coverCaption: 'Dados fictícios, gerados por código.'
 ---
-
-{/* Mude status para 'publicado' e preencha `repo` quando o repositório estiver no ar. */}
 
 ## Contexto e problema
 
-O Argos é propriedade da empresa e não pode ir para o GitHub. O mini-Argos recria a mesma arquitetura com dados fictícios, para mostrar o código.
+O Argos é propriedade da empresa e trata dados de saúde, então o código não pode ir para o GitHub. Mas a forma de pensar pode. O Mini-Argos recria as mesmas decisões de arquitetura num projeto pequeno, com dados fictícios, que qualquer pessoa pode abrir, rodar e testar.
 
 ## O que eu construí
 
-[Descreva quando o projeto estiver pronto.]
+- **Três fontes fictícias**, cada uma com o seu formato, entregando os dados em páginas, como uma API: um ERP com valores como `"1.234,56"` e datas `dd/mm/aaaa`, um CRM com datas ISO e um Financeiro com competência `MM/AAAA`.
+- **Bronze**: cada página guardada exatamente como chegou, para refazer qualquer conta a partir do bruto.
+- **Silver**: um formato único e sem duplicatas. O ERP fictício repete registros entre páginas de propósito, e o silver remove pela chave.
+- **Gold**: faturamento e vendas por mês e unidade, e a conferência entre o faturado no ERP e o cobrado no Financeiro.
+- **API de leitura** em FastAPI e um **painel** no mesmo visual do Argos: indicadores do mês contra o anterior, velocímetros de cobrado contra faturado por unidade, faturamento mensal e o histórico de cargas.
+- **Atualização agendada** com GitHub Actions: todo dia roda os testes, uma carga completa e uma carga com falha simulada, que precisa manter a anterior no ar.
+
+## Meu papel e o papel da IA
+
+Eu defini a arquitetura antes de qualquer código: as camadas, o que cada tabela guarda, quando uma carga pode substituir a anterior e o que conta como divergência. A IA escreveu a maior parte do código a partir dessa definição. Os testes conferem cada decisão: carga completa, remoção de duplicatas, alerta da conferência, falha no meio da extração e as rotas da API.
+
+## Decisões difíceis
+
+- **Extração incompleta não entra.** Cada fonte anuncia o total de páginas e de registros. Se chegou menos, a carga é recusada em vez de publicar um número pela metade.
+- **Carga protegida.** Tudo é montado num arquivo temporário e só substitui o anterior com uma troca atômica, depois das validações. Se uma fonte cai no meio, o painel continua com a última carga boa.
+- **Um vigia precisa ser vigiado.** Toda carga registra fonte, status, linhas e duração num histórico separado, que aparece no painel, inclusive as que falharam.
+- **Divergência vira investigação.** A conferência cruza ERP e Financeiro por mês e unidade. A partir de 5% de diferença, vira alerta. Os dados fictícios têm uma divergência proposital para mostrar o alerta funcionando.
+
+## Resultado
+
+Um repositório público que mostra, em código pequeno e legível, as decisões que sustentam o Argos. Para rodar: clonar, instalar as dependências e executar `python -m mini_argos carga` e `python -m mini_argos api`. O README liga cada decisão do Argos ao trecho de código correspondente.
+
+## O que eu faria diferente
+
+O Mini-Argos usa SQLite e um processo só, o que basta para a demonstração, mas não para vários usuários escrevendo ao mesmo tempo. Também não tem login nem acesso por perfil, que no Argos são parte central do desenho.
