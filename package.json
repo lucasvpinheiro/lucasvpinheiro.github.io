@@ -6,7 +6,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "fix:windows": "node scripts/windows-wasm-fallback.mjs",
+    "dados:logistica": "node scripts/gerar-dados-logistica.mjs",
+    "pdf:logistica": "node scripts/gerar-pdf-apresentacao.mjs"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +19,10 @@
     "astro": "^7.4.8"
   },
   "type": "module",
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@emnapi/core": "^1.11.3",
+    "@emnapi/runtime": "^1.11.3",
+    "@napi-rs/wasm-runtime": "^1.2.7"
+  }
 }

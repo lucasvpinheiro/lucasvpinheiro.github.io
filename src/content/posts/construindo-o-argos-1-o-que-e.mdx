@@ -1,0 +1,69 @@
+---
+title: 'Construindo o Argos #1: o que é'
+description: 'Cada área tinha um pedaço da verdade e ninguém tinha o quadro inteiro. Como nasceu o painel de dados que junta todos os sistemas da empresa onde trabalho.'
+date: 2026-11-10
+pillar: 'engenharia-de-dados'
+series: 'Construindo o Argos'
+tags: ['Data lake', 'Arquitetura de dados', 'Governança de dados']
+relatedCase: 'argos'
+status: 'publicado'
+---
+
+Trabalho como analista de dados e FP&A numa empresa de saúde e segurança do trabalho, com clínicas próprias, um escritório central e uma rede de clínicas credenciadas pelo Brasil. Em maio de 2026, perguntas simples tinham respostas espalhadas:
+
+- **Quanto faturamos este mês?** Depende de quem responde: o relatório do sistema de gestão, a planilha do Financeiro ou o que foi cobrado.
+- **Quantos exames fizemos hoje?** O sistema sabe, mas não mostra de forma consolidada por clínica.
+- **Quanto o comercial vendeu?** Está no CRM, em outro sistema, com outro vocabulário.
+- **Quanto custa cada clínica?** Estava numa planilha e num PDF, sem divisão por unidade.
+
+Cada área tinha um pedaço da verdade. Ninguém tinha o quadro inteiro.
+
+## A resposta
+
+O Argos é o painel de dados da empresa. Ele busca, organiza e cruza as informações dos sistemas e as apresenta em telas prontas para decisão, atualizadas ao longo do dia. Comecei a construção em 20 de maio de 2026.
+
+Na prática, ele faz quatro coisas:
+
+1. **Extrai** dados de cinco fontes, sem digitação manual: o sistema de gestão de saúde ocupacional, o CRM, o PDV, a planilha de contas a pagar e o PDF da folha.
+2. **Guarda** tudo em bases próprias, preservando o dado bruto de cada chamada.
+3. **Traduz** o dado bruto em conceitos do negócio: exame realizado, empresa ativa, cliente mensalista, venda ganha, custo por unidade.
+4. **Mostra** em telas por área, com perfis de acesso.
+
+## As telas
+
+| Área | O que acompanha | Para quem |
+|---|---|---|
+| Visão geral | KPIs do dia (com modo TV) e relatório executivo | Diretoria, gestores e recepção das clínicas |
+| Comercial | Clientes recorrentes, vendas, funis e performance | Comercial, CS e diretoria |
+| Operação | Atendimentos, rede credenciada e ocorrências | Operações e departamento técnico |
+| Financeiro | Faturamento, comparativos e DRE gerencial | Financeiro e diretoria |
+| Sistema | Metas e importações | Usuários master |
+
+## O que mudou na rotina
+
+- **Uma régua só.** Cada número tem fonte, grão, competência e regra declarados. Quando alguém pergunta "de onde veio esse valor?", existe resposta, e ela é a mesma para todos.
+- **Atualização contínua.** Os indicadores são recarregados de hora em hora nos dias úteis, das 7h às 18h. O fechamento mensal roda sozinho nos primeiros dez dias do mês.
+- **Divergência vira investigação, não opinião.** Quando dois números não batem, o Argos guarda o bruto e o caminho de cada um, e dá para refazer a conta.
+
+## Onde a IA entrou
+
+A arquitetura, as regras de negócio e as conferências foram decisões minhas. A IA acelerou a construção: escreveu automações de carga, integrou módulos novos do CRM e testou mudanças. Se eu não sei explicar por que o código está certo, ele não entra.
+
+## O que aprendi nesta parte
+
+> Integrar dados não significa simplesmente somá-los.
+
+Os eventos do negócio acontecem em momentos diferentes: agendamento, atendimento, resultado, valorização, cobrança. O desafio nunca foi juntar planilhas. Foi decidir **qual dado representa cada momento do negócio**.
+
+- O produto mais importante do projeto não foi uma tela. Foi um **vocabulário comum** entre as áreas.
+- Um painel só é útil quando as pessoas confiam nele. A confiança vem de explicar a origem de cada número, não de deixá-lo bonito.
+
+## O que vem na série
+
+1. **O que é** (este artigo).
+2. **Por que Argos:** o mito do gigante de cem olhos e o que ele ensina sobre monitoramento.
+3. **O corpo:** a stack, a arquitetura em camadas e como as telas foram de 40 segundos para menos de um.
+4. **Os olhos:** as barreiras das integrações e o que o projeto me ensinou a desconfiar nos dados.
+5. **A visão:** das análises ao planejamento estratégico.
+
+Um aviso que vale para a série inteira: o Argos é da empresa e trata dados de saúde. Aqui eu falo do método e da arquitetura, nunca de dados, valores ou detalhes internos.

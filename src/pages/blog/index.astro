@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts, pillarLabels } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<Base title="Blog" description="Bastidores de projetos de dados e IA aplicada: decisões, erros e aprendizados.">
+  <section class="container page">
+    <h1>Blog</h1>
+    <p class="muted intro">
+      {`Bastidores dos projetos: como desenho a arquitetura, onde a IA entra e o que aprendi no caminho. Temas: ${Object.values(pillarLabels).join(' · ')}.`}
+    </p>
+    {
+      posts.length > 0 ? (
+        <div class="grid">
+          {posts.map((entry) => (
+            <PostCard entry={entry} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">Os primeiros artigos chegam esta semana.</p>
+      )
+    }
+    <p class="rss"><a href="/rss.xml">Assinar por RSS</a></p>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-12);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .intro {
+    max-width: 40rem;
+    margin-bottom: var(--space-8);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--space-6);
+  }
+  .empty {
+    padding: var(--space-8);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+  .rss {
+    margin-top: var(--space-8);
+    font-size: var(--text-sm);
+  }
+</style>

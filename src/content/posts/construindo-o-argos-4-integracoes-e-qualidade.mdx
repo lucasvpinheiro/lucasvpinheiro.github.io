@@ -1,0 +1,56 @@
+---
+title: 'Construindo o Argos #4: os olhos, integrações e qualidade dos dados'
+description: 'Um sistema que não foi feito para ser lido em massa, um CRM que esconde os registros excluídos e as divergências que me ensinaram a desconfiar de número bonito.'
+date: 2026-11-26
+pillar: 'engenharia-de-dados'
+series: 'Construindo o Argos'
+tags: ['Integração de sistemas', 'Qualidade de dados', 'APIs']
+relatedCase: 'argos'
+status: 'publicado'
+---
+
+Integrar não é só conectar. Quase todas as barreiras do Argos nasceram da diferença entre como os sistemas de origem foram feitos e como eu precisava ler os dados.
+
+## O sistema de gestão: o olho mais importante e o mais difícil
+
+Ele concentra clientes, exames, agendas, faturamento e cobranças. E não foi feito para ser lido em massa.
+
+| Barreira | Como apareceu | Como tratei |
+|---|---|---|
+| **Uma pergunta por empresa** | Cada consulta pede uma empresa. O fechamento percorre milhares delas, e a grande maioria das chamadas volta vazia. | Carga em lote com 4 processos em paralelo e uma segunda passada só para quem falhou. |
+| **Limite de chamadas simultâneas** | Acima de cinco, o sistema responde com erro de negócio, não de rede. | Até três tentativas com espera crescente e no máximo quatro processos. |
+| **Janelas de 31 dias** | Períodos maiores precisam ser quebrados. Um erro de data dobrava as janelas e o tempo da carga. | Janelas calculadas a partir do primeiro dia do mês. |
+| **Formatos diferentes** | Datas em formatos diferentes conforme a consulta, e erros que perdem a mensagem original. | Um leitor por tipo de consulta e padronização na camada Silver. |
+| **SOAP e REST** | Uma consulta respondia "método de acesso não permitido" até eu descobrir que ela exigia outro verbo HTTP, com o parâmetro codificado. | Um cliente REST separado, com cuidado para nada sensível aparecer em log. |
+| **Exame não é atendimento** | Um paciente faz vários exames, e o resultado pode sair depois do atendimento. Somar fontes contava exames a mais. | Atendimentos passaram a vir da agenda, e cada indicador ganhou uma única fonte oficial. |
+| **Trocar sem perder** | Recarregar um mês não pode apagar o anterior às cegas. | Carga numa área temporária, comparação por hash e histórico da versão substituída. |
+
+## O CRM: o olho do comercial
+
+- **Histórico de etapas sem carga em massa.** Uma chamada por oportunidade, com tentativas e renovação do token protegida entre processos.
+- **Excluídos não vêm na carga em massa.** Uma reconciliação busca os registros apagados para o painel não mostrar oportunidade que não existe mais.
+- **Volume.** Carga incremental por data de modificação, com margem de 10 minutos, e uma carga completa a cada 24 horas.
+- **Qualidade do cadastro.** Usuários repetidos, oportunidades sem tipo de venda, registros de teste inflando o resultado e conversões sem vínculo que geravam taxas acima de 100%.
+
+## PDV, planilhas e PDF
+
+- **PDV:** uma chave inválida devolvia lista vazia com status de sucesso. A carga passou a abortar quando vêm zero registros.
+- **Contas a pagar:** importação por versão (rascunho, alertas, publicação). Qualquer mudança depois de publicar exige justificativa e fica no histórico.
+- **Folha em PDF:** lida por centro de custo. Um centro sem unidade bloqueia a publicação, e um PDF de outro mês é recusado.
+- **Planilhas operacionais:** células mescladas e seções paralelas não são fonte. A recomendação é transformar cada planilha em uma aba tabular única.
+
+## O que o Argos me ensinou a desconfiar
+
+- **O mesmo mês, dois totais.** O relatório oficial e o banco davam valores diferentes para o mesmo mês. Não era erro de soma: cada grupo de cliente (mensalista, credenciado, avulso, permuta) precisava de uma regra própria de competência.
+- **Linhas em dobro.** Scripts antigos gravavam a mesma linha duas vezes. Foram aposentados, e a camada consolidada passou a neutralizar as repetições sem mexer na fonte.
+- **Datas impossíveis.** Negócios fechando no ano seguinte e contratos terminando daqui a um século. Viraram regras de qualidade, sem apagar o bruto.
+- **Cancelamentos.** A regra mudou três vezes no ano, conforme a fonte disponível. Fontes de natureza diferente não são comparadas, para não criar cancelamentos falsos.
+
+## O que aprendi nesta parte
+
+- **Preserve o bruto, corrija na camada de cima.** Nenhum problema de qualidade foi resolvido apagando dado de origem.
+- **Divergência não se corrige visualmente.** Investiga-se da fonte ao leitor e do leitor à regra.
+- **Não distribua o que não está classificado.** Venda sem tipo não vai para equipe nenhuma.
+- **Cada indicador declara o seu grão.** Exame, atendimento e empresa atendida são coisas diferentes. Misturá-las era a principal causa de números que não batiam.
+- **Mudar uma regra exige comparar antes e depois**, e manter o dado antigo disponível.
+- **O sistema de origem manda no ritmo.** Limites de chamadas, chaves e formatos definiram a arquitetura mais do que qualquer preferência minha.

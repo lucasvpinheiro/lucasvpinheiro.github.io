@@ -1,0 +1,105 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPublishedLab, stageLabels } from '../../lib/lab';
+import { getPublishedPosts, pillarLabels } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const items = await getPublishedLab();
+  return items.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, question, summary, pillar, stage, stack, repo, demo, relatedPost } = entry.data;
+const { Content } = await render(entry);
+// Só mostra o link do artigo quando ele já está publicado (rascunho daria página inexistente).
+const post = relatedPost ? (await getPublishedPosts()).find((p) => p.id === relatedPost) : undefined;
+---
+
+<Base title={title} description={summary}>
+  <article class="container exp">
+    <a href="/laboratorio/" class="back">← Laboratório</a>
+
+    <header class="exp__header">
+      <p class="meta">
+        <span class={`stage stage--${stage}`}>{stageLabels[stage]}</span>
+        <span class="muted">{pillarLabels[pillar]}</span>
+      </p>
+      <h1>{title}</h1>
+      <p class="question">{question}</p>
+      <p class="lead muted">{summary}</p>
+      <ul class="stack">
+        {stack.map((s) => <li class="tag">{s}</li>)}
+      </ul>
+      <div class="links">
+        {repo && <a class="button button--primary" href={repo}>Ver o código</a>}
+        {demo && <a class="button button--ghost" href={demo}>Abrir a demonstração</a>}
+        {post && <a class="button button--ghost" href={`/blog/${post.id}/`}>Ler o artigo</a>}
+      </div>
+    </header>
+
+    <aside class="notice">Experimento com dados fictícios. Nenhuma informação de empresa ou de pessoa real.</aside>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .exp {
+    padding-block: var(--space-12);
+  }
+  .back {
+    font-size: var(--text-sm);
+  }
+  .exp__header {
+    margin-top: var(--space-6);
+    max-width: var(--prose-width);
+  }
+  .meta {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-3);
+  }
+  .stage {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    background: var(--color-accent-soft);
+    color: var(--color-accent-text);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .question {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-accent);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .notice {
+    max-width: var(--prose-width);
+    margin-top: var(--space-8);
+    padding: var(--space-4);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 4px;
+    font-size: var(--text-sm);
+  }
+</style>

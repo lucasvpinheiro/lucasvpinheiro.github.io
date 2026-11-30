@@ -1,12 +1,18 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import Base from '../layouts/Base.astro';
 
-// Preencha o e-mail e o usuário do GitHub antes de publicar.
+// Currículo: coloque o PDF em public/curriculo/curriculo-lucas-vicente.pdf.
+// O botão só aparece quando o arquivo existe, então o site nunca mostra um link quebrado.
+const resumePath = 'curriculo/curriculo-lucas-vicente.pdf';
+const hasResume = existsSync(join(process.cwd(), 'public', resumePath));
+
 const links = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/lucas-vicente-028a4514a/' },
-  { label: 'E-mail', href: 'mailto:SEU-EMAIL-PROFISSIONAL' },
-  { label: 'GitHub', href: 'https://github.com/SEU-USUARIO' },
-  { label: 'Currículo (PDF)', href: '/curriculo-lucas-vicente.pdf' },
+  { label: 'E-mail', href: 'mailto:lucas_balncam@outlook.com' },
+  { label: 'GitHub', href: 'https://github.com/lucasvpinheiro' },
+  ...(hasResume ? [{ label: 'Currículo (PDF)', href: `${import.meta.env.BASE_URL}${resumePath}` }] : []),
 ];
 ---
 

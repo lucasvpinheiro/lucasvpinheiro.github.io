@@ -1,30 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getPublishedLab, stageLabels, stageOrder } from '../lib/lab';
+import { pillarLabels } from '../lib/posts';
 
-// Experimentos menores. Troque `status` para "pronto" e preencha `href` quando publicar.
-const experiments = [
-  { title: 'RAG por área', text: 'Demonstração com documentos fictícios: uma base por área responde melhor que uma base única.', status: 'em breve', href: '' },
-  { title: 'Skill de exemplo para Claude Code', text: 'Como transformar um processo repetido numa skill que a IA chama sozinha.', status: 'em breve', href: '' },
-  { title: 'Dashboard de uso de IA', text: 'Usuários ativos, uso por área e custo por usuário ativo, com dados de exemplo.', status: 'em breve', href: '' },
-  { title: 'Codex × Claude Code num projeto real', text: 'O que aprendi usando os dois em paralelo durante meses.', status: 'em breve', href: '' },
-];
+const experiments = await getPublishedLab();
+const sections = stageOrder
+  .map((stage) => ({ stage, items: experiments.filter((e) => e.data.stage === stage) }))
+  .filter((s) => s.items.length > 0);
 ---
 
-<Base title="Laboratório" description="Experimentos menores com dados e IA aplicada.">
+<Base title="Laboratório" description="Experimentos menores com dados e IA aplicada, sempre com dados fictícios.">
   <section class="container page">
     <h1>Laboratório</h1>
-    <p class="muted intro">Experimentos menores com IA aplicada. Tudo com dados fictícios.</p>
-    <div class="grid">
-      {
-        experiments.map((e) => (
-          <article class="item">
-            <span class="tag">{e.status}</span>
-            <h2>{e.href ? <a href={e.href}>{e.title}</a> : e.title}</h2>
-            <p class="muted">{e.text}</p>
-          </article>
-        ))
-      }
-    </div>
+    <p class="muted intro">
+      Experimentos menores que um case: uma pergunta, um teste e o que aprendi. Tudo com dados fictícios e com o
+      método aberto, para você poder repetir.
+    </p>
+
+    <ol class="method" aria-label="Como cada experimento funciona">
+      <li><strong>Pergunta</strong><span>O que eu quero descobrir, em uma frase.</span></li>
+      <li><strong>Teste</strong><span>Como vou medir, com dados fictícios.</span></li>
+      <li><strong>Aprendizado</strong><span>O resultado, vire ele um post ou um repositório.</span></li>
+    </ol>
+
+    {
+      sections.map(({ stage, items }) => (
+        <section class="stage" aria-labelledby={`stage-${stage}`}>
+          <h2 id={`stage-${stage}`}>
+            {stageLabels[stage]} <span class="count">{items.length}</span>
+          </h2>
+          <div class="grid">
+            {items.map((e) => (
+              <a class="item" href={`/laboratorio/${e.id}/`}>
+                <span class="item__meta muted">{pillarLabels[e.data.pillar]}</span>
+                <h3>{e.data.title}</h3>
+                <p class="item__question">{e.data.question}</p>
+                <ul class="item__stack">
+                  {e.data.stack.map((s) => (
+                    <li class="tag">{s}</li>
+                  ))}
+                </ul>
+                <span class="item__more">Ver o experimento →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
   </section>
 </Base>
 
@@ -34,26 +56,117 @@ const experiments = [
   }
   h1 {
     font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-title);
   }
   .intro {
+    max-width: 40rem;
     margin-bottom: var(--space-8);
+  }
+  .method {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-4);
+    list-style: none;
+    counter-reset: step;
+    padding: 0;
+    margin: 0 0 var(--space-12);
+  }
+  .method li {
+    counter-increment: step;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-6);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .method li strong::before {
+    content: counter(step) '. ';
+    color: var(--color-accent-text);
+  }
+  .method span {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .stage + .stage {
+    margin-top: var(--space-12);
+  }
+  .stage h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xl);
+    padding-bottom: var(--space-4);
+    border-bottom: 2px solid var(--color-rule);
+    margin-bottom: var(--space-6);
+  }
+  .count {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-3);
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
     gap: var(--space-6);
   }
   .item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     padding: var(--space-6);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text);
+    transition:
+      transform var(--duration-move) var(--ease-out),
+      border-color 150ms ease-out;
   }
-  .item h2 {
+  .item:hover {
+    text-decoration: none;
+    border-color: var(--color-accent);
+    transform: translateY(-4px);
+  }
+  .item:active {
+    transform: scale(0.99);
+    transition-duration: var(--duration-press);
+  }
+  .item h3 {
     font-size: var(--text-lg);
-    margin: var(--space-3) 0 var(--space-2);
-  }
-  .item p {
     margin: 0;
+  }
+  .item__meta {
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-small);
+  }
+  .item__question {
+    margin: 0;
+    flex-grow: 1;
+    color: var(--color-muted);
+  }
+  .item__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .item__more {
+    align-self: flex-end;
+    color: var(--color-accent-text);
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .item:hover {
+      transform: none;
+    }
   }
 </style>

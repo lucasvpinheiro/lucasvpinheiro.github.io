@@ -1,0 +1,26 @@
+---
+title: 'Mini-Argos: um data lake pequeno, aberto e com dados fictícios'
+question: 'Dá para mostrar a arquitetura de um data lake em produção sem expor nada da empresa?'
+summary: 'Uma versão reduzida do Argos, com dados inventados: ingestão, atualização automática, camadas bronze, silver e gold e um painel no fim.'
+pillar: 'engenharia-de-dados'
+stage: 'planejado'
+stack: ['Python', 'SQLite', 'FastAPI', 'GitHub Actions']
+order: 1
+---
+
+## A pergunta
+
+O Argos é da empresa e trata dados de saúde, então o código não pode sair. Mas a forma de pensar pode. O Mini-Argos recria a mesma lógica em escala pequena, com dados fictícios, num repositório que qualquer pessoa pode abrir.
+
+## O que vai ter
+
+- **Ingestão** de duas ou três fontes fictícias, simulando um ERP e um CRM.
+- **Camadas bronze, silver e gold**: o dado bruto guardado, o dado padronizado e os resumos prontos para o painel.
+- **Atualização agendada** com GitHub Actions.
+- **Carga protegida**: a carga nova só substitui a anterior se a extração estiver completa.
+- **Conferência cruzada** entre duas fontes, com alerta quando os números não batem.
+- **Um painel simples** no fim, para mostrar que o dado virou decisão.
+
+## O que observar
+
+Como cada decisão do Argos se traduz em código pequeno e legível, e onde a IA ajudou a escrever cada parte.

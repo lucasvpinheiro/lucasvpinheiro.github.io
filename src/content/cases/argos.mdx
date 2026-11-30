@@ -1,6 +1,6 @@
 ---
 title: 'Argos: o data lake que fez os sistemas da empresa conversarem'
-summary: 'Quatro sistemas de gestão sem integração viraram um painel único, atualizado de hora em hora, com conferência automática e acesso por perfil.'
+summary: 'Cinco fontes de dados sem integração viraram um painel único, atualizado de hora em hora, com conferência automática e acesso por perfil.'
 company: 'Empresa de saúde e segurança do trabalho'
 role: 'Analista de Dados e FP&A'
 period: 'ago/2025 – atual'
@@ -10,9 +10,12 @@ status: 'publicado'
 featured: true
 confidential: true
 highlights:
-  - { value: '4', label: 'fontes integradas' }
+  - { value: '5', label: 'fontes integradas' }
   - { value: '17', label: 'telas com acesso por perfil' }
   - { value: '1 h', label: 'intervalo de atualização em dias úteis' }
+cover: '../../assets/cases/argos-comercial.webp'
+coverAlt: 'Tela Comercial do Argos com dados fictícios: medidores de faturamento por categoria, clientes novos no mês e funis de oportunidades'
+coverCaption: 'Valores fictícios, meramente ilustrativos.'
 ---
 
 import ArgosDiagram from '../../components/ArgosDiagram.astro';
@@ -21,7 +24,7 @@ import ArgosDiagram from '../../components/ArgosDiagram.astro';
 
 ## Contexto e problema
 
-Quando cheguei, os números da empresa viviam espalhados: o ERP de saúde ocupacional de um lado, o CRM do outro, o PDV num terceiro lugar e o financeiro em planilhas. Nenhum sistema conversava com o outro. Cada um mostrava um pedaço, e ninguém via o todo.
+Quando cheguei, os números da empresa viviam espalhados: o ERP de saúde ocupacional de um lado, o CRM do outro, o PDV num terceiro lugar, o contas a pagar em planilhas e a folha em PDF. Nenhum sistema conversava com o outro. Cada um mostrava um pedaço, e ninguém via o todo.
 
 O nome veio daí. Na mitologia grega, Argos Panoptes era um gigante de cem olhos que nunca deixava de vigiar. A ideia era ter esse vigia para os dados da empresa.
 
@@ -29,7 +32,7 @@ O nome veio daí. Na mitologia grega, Argos Panoptes era um gigante de cem olhos
 
 <ArgosDiagram />
 
-- **Extração agendada** de cada fonte: APIs SOAP e REST do ERP, leitura em massa do CRM e leitura do PDV. As cargas rodam de hora em hora em dias úteis, além de rotinas diárias e mensais.
+- **Extração agendada** de cada fonte: APIs SOAP e REST do ERP, leitura em massa do CRM, leitura do PDV e importação das planilhas de contas a pagar e da folha em PDF. As cargas rodam de hora em hora em dias úteis, além de rotinas diárias e mensais.
 - **Camadas bronze, silver e gold.** O retorno bruto fica guardado, os dados são padronizados e os resumos de cada tela são calculados na hora, com cache.
 - **API e interface próprias.** FastAPI no back-end, React e TypeScript no front-end, 17 telas e login com perfis. Quem garante o acesso é a API, não só a interface.
 - **Base para o FP&A.** O Argos sustenta o fechamento gerencial mensal, o DRE por unidade, as metas e o orçamento anual.
@@ -62,8 +65,22 @@ A LGPD trata dado de saúde como sensível. O Argos só lê as fontes, nunca gra
 
 ## Resultado
 
-[Descreva em 2 ou 3 frases o que mudou para a empresa, de preferência em percentual ou em tempo economizado. Ex.: "O fechamento mensal passou a ser entregue até o 6º dia útil, com cada número rastreável até a origem."]
+### Equipes dimensionadas pelo movimento real das clínicas
+
+Com o volume de atendimentos visível dia a dia, a gestão passou a montar a agenda dos médicos conforme a demanda de cada clínica, e não por estimativa. Menos horas ociosas e menos gargalos, com efeito direto no custo operacional.
+
+### Previsibilidade financeira
+
+Com o faturamento de todas as fontes consolidado num só lugar, ficou visível o descompasso entre o prazo em que a empresa recebe e o prazo em que precisa pagar. O contas a pagar passou a ser planejado a partir dessa janela de recebíveis, e não depois que ela aperta o caixa.
+
+### Da gestão operacional para a estratégica
+
+Foi a mudança mais importante. Os gestores deixaram de montar relatórios para saber o que aconteceu e passaram a acompanhar suas equipes e o negócio inteiro com os mesmos números, cada um rastreável até a origem. A conversa saiu do "qual número está certo" e foi para o "o que fazer com ele".
 
 ## O que eu faria diferente
 
-[Exemplos possíveis: versionar o código desde o primeiro dia; materializar as tabelas gold mais cedo; automatizar as cópias de segurança. Escolha o que for verdade para você, sem expor pendências internas.]
+- **Versionar desde o primeiro dia.** O Argos nasceu num ambiente experimental, que cresceu rápido demais para ser promovido. Hoje eu começaria num ambiente versionado, com cada base reconstruível a partir das cargas, em vez de reconstruir depois.
+- **Definir a fonte oficial e o grão de cada indicador antes da primeira tela.** "Exame", "atendimento" e "empresa atendida" são coisas diferentes, e misturá-las era a principal causa de números que não batiam. Descobri isso conferindo telas; teria sido mais barato decidir no desenho.
+- **Deixar a natureza do dado escolher a hospedagem logo no início.** Passei por túnel temporário, por um plano de nuvem e por um pacote offline até chegar ao servidor interno. Com dado de saúde, a resposta estava dada desde o começo.
+- **Desenhar as telas para receber só o que mostram.** As primeiras versões baixavam a base inteira e filtravam no navegador, e a abertura levava mais de 40 segundos. Os resumos calculados no servidor, que resolveram isso, poderiam ter sido o padrão desde o protótipo.
+- **Mapear os limites das fontes antes de desenhar as cargas.** Chamadas simultâneas, janelas de datas e formatos de cada sistema acabaram definindo a arquitetura mais do que qualquer preferência minha. Conhecer isso antes teria evitado reescrever rotinas.

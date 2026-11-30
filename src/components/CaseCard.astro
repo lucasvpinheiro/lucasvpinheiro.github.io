@@ -1,40 +1,139 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 
 interface Props {
   entry: CollectionEntry<'cases'>;
 }
 
 const { entry } = Astro.props;
-const { title, summary, company, period, stack } = entry.data;
+const { title, summary, company, period, stack, cover, coverAlt, coverCaption } = entry.data;
 ---
 
 <a class="case-card" href={`/cases/${entry.id}/`}>
-  <span class="case-card__meta muted">{company} · {period}</span>
-  <h3>{title}</h3>
-  <p class="muted">{summary}</p>
-  <ul class="case-card__stack">
-    {stack.slice(0, 4).map((item) => <li class="tag">{item}</li>)}
-  </ul>
-  <span class="case-card__more">Ler o case →</span>
+  <div class="case-card__media">
+    {
+      cover ? (
+        <Image src={cover} alt={coverAlt ?? ''} widths={[400, 800]} sizes="(max-width: 40rem) 92vw, 24rem" />
+      ) : (
+        // Espaço reservado até a imagem definitiva ser escolhida.
+        <span class="case-card__placeholder">Imagem a definir</span>
+      )
+    }
+    {coverCaption && <span class="case-card__caption">{coverCaption}</span>}
+    <span class="case-card__go" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </span>
+  </div>
+  <div class="case-card__body">
+    <span class="case-card__meta muted">{company} · {period}</span>
+    <h3>{title}</h3>
+    <p class="muted">{summary}</p>
+    <ul class="case-card__stack">
+      {stack.slice(0, 4).map((item) => <li class="tag">{item}</li>)}
+    </ul>
+  </div>
 </a>
 
 <style>
   .case-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-6);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
     color: var(--color-text);
     height: 100%;
-    transition: border-color 0.15s ease;
+    overflow: hidden;
+    transition:
+      transform var(--duration-move) var(--ease-out),
+      border-color 150ms ease-out;
   }
   .case-card:hover {
     text-decoration: none;
     border-color: var(--color-accent);
+    transform: translateY(-4px);
+  }
+  .case-card:active {
+    transform: scale(0.99);
+    transition-duration: var(--duration-press);
+  }
+  .case-card__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--color-bg);
+  }
+  .case-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-move) var(--ease-out);
+  }
+  .case-card:hover .case-card__media img {
+    transform: scale(1.03);
+  }
+  .case-card__placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-small);
+    color: var(--color-muted);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-surface) 0 12px,
+      var(--color-bg) 12px 24px
+    );
+  }
+  /* Aviso sobre a imagem (ex.: valores fictícios), em faixa translúcida no rodapé da imagem. */
+  .case-card__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--space-2) 5rem var(--space-2) var(--space-4);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-small);
+    color: var(--brand-white);
+    background: var(--material-caption);
+    -webkit-backdrop-filter: var(--material-blur);
+    backdrop-filter: var(--material-blur);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .case-card__caption {
+      background: var(--brand-graphite);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  /* Botão de seta no canto, como no esboço. */
+  .case-card__go {
+    position: absolute;
+    right: var(--space-4);
+    bottom: calc(-1 * var(--space-6));
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--glow-accent);
+    transition: transform var(--duration-move) var(--ease-out);
+  }
+  .case-card:hover .case-card__go {
+    transform: translate(2px, -2px);
+    color: var(--color-accent-text);
+  }
+  .case-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    flex-grow: 1;
   }
   .case-card h3 {
     font-size: var(--text-lg);
@@ -46,6 +145,7 @@ const { title, summary, company, period, stack } = entry.data;
   }
   .case-card__meta {
     font-size: var(--text-sm);
+    letter-spacing: var(--tracking-small);
   }
   .case-card__stack {
     display: flex;
@@ -55,9 +155,11 @@ const { title, summary, company, period, stack } = entry.data;
     margin: 0;
     padding: 0;
   }
-  .case-card__more {
-    color: var(--color-accent);
-    font-weight: 600;
-    font-size: var(--text-sm);
+  @media (prefers-reduced-motion: reduce) {
+    .case-card:hover,
+    .case-card:hover .case-card__media img,
+    .case-card:hover .case-card__go {
+      transform: none;
+    }
   }
 </style>

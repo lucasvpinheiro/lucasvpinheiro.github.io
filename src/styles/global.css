@@ -1,26 +1,64 @@
 /*
-  Tokens de design provisórios.
-  Quando o Figma estiver conectado, estes valores serão substituídos pelos do esboço
-  (cores, tipografia, espaçamentos e raios). Os componentes usam só estas variáveis.
+  Tokens de design, extraídos do esboço "Website-Pro" no Figma.
+  Base clara (topo das páginas) e seções escuras (.surface-dark), como no esboço.
+  Os componentes usam só estas variáveis.
+
+  Acessibilidade: o azul da marca (#1e85d2) tem contraste 3,9:1, que só passa em texto grande.
+  Para links e texto pequeno use --color-accent-text, que muda conforme a superfície.
 */
 :root {
-  --color-bg: #0f1115;
-  --color-surface: #171a21;
-  --color-border: #262b36;
-  --color-text: #e8eaef;
-  --color-muted: #9aa1b0;
-  --color-accent: #6ea8fe;
-  --color-accent-soft: rgba(110, 168, 254, 0.12);
+  /* Paleta do esboço */
+  --brand-blue: #1e85d2;
+  --brand-blue-dark: #1669a8;
+  --brand-blue-light: #5aa9e6;
+  --brand-blue-pale: #b9ddf8;
+  --brand-ink: #1e1e1e;
+  --brand-graphite: #262626;
+  --brand-graphite-2: #424242;
+  --brand-nav-active: #303e49;
+  --brand-nav-text: #ddc4c4;
+  --brand-white: #ffffff;
 
+  /* Superfície clara (padrão) */
+  --color-bg: var(--brand-white);
+  --color-surface: #f4f6f8;
+  --color-border: #dfe3e8;
+  --color-text: var(--brand-ink);
+  --color-muted: #555b63;
+  --color-accent: var(--brand-blue);
+  --color-accent-text: var(--brand-blue-dark);
+  --color-accent-soft: rgba(30, 133, 210, 0.1);
+  --color-on-accent: var(--brand-white);
+  --color-rule: var(--brand-ink);
+
+  /* Superfície escura (seções de cases, cabeçalho) */
+  --dark-bg: var(--brand-graphite);
+  --dark-surface: var(--brand-graphite-2);
+  --dark-border: #5a5a5a;
+  --dark-text: var(--brand-white);
+  --dark-muted: #c9ccd1;
+  --dark-rule: #8ec3e8;
+
+  --nav-bg: var(--brand-graphite);
+  --nav-text: var(--brand-nav-text);
+  --nav-active-bg: var(--brand-nav-active);
+  --nav-active-text: var(--brand-blue-light);
+  --nav-glow: 0 0 15px 0 var(--brand-blue);
+
+  --social-bg: var(--brand-blue-pale);
+
+  /* Inter com tamanho óptico: a letra se ajusta sozinha entre corpo de texto e títulos grandes. */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 2.25rem;
-  --text-3xl: clamp(2.25rem, 5vw, 3.5rem);
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 3vw, 2.25rem);
+  --text-2xl: clamp(2rem, 4vw, 3rem);
+  --text-3xl: clamp(2.5rem, 7vw, 6rem);
+  --text-hero-sub: clamp(1.75rem, 4.5vw, 4rem);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -30,10 +68,65 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-24: 6rem;
 
-  --radius: 12px;
-  --max-width: 72rem;
+  --radius: 16px;
+  --radius-lg: 40px;
+  --radius-pill: 999px;
+
+  /* Espaçamento entre letras por tamanho: títulos grandes mais fechados, texto pequeno levemente aberto. */
+  --tracking-display: -0.035em;
+  --tracking-title: -0.02em;
+  --tracking-small: 0.01em;
+
+  /* Movimento: curva sem quique, rápida na resposta. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 100ms;
+  --duration-move: 350ms;
+
+  /* Materiais translúcidos */
+  --material-dark: rgba(38, 38, 38, 0.72);
+  --material-blur: blur(20px) saturate(180%);
+  --material-caption: rgba(20, 20, 20, 0.72);
+  --glow-accent: 0 0 12px rgba(30, 133, 210, 0.45);
+  --shadow-float: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.18);
+  /* Gráficos do Laboratório: barra em destaque, barra comum e linha de grade. */
+  --chart-bar: var(--brand-blue);
+  --chart-bar-muted: #7d8894;
+  --chart-grid: var(--color-border);
+  /* Dashboard escuro do Laboratório. Séries validadas para daltonismo no fundo --dash-panel. */
+  --dash-bg: #111316;
+  --dash-panel: #1b1e22;
+  --dash-panel-2: #23272d;
+  --dash-border: rgba(255, 255, 255, 0.08);
+  --dash-text: #f0efec;
+  --dash-muted: #a7adb5;
+  --dash-grid: #2e333a;
+  --dash-loaded: #3987e5; /* km carregado, repassada */
+  --dash-empty: #d95926; /* km vazio, absorvida */
+  --dash-wait: #199e70; /* espera */
+  --dash-fee: #c98500; /* estadia não cobrada */
+  --dash-fine: #9085e9; /* multas absorvidas */
+  --dash-neutral: #5d636b; /* em recurso, fora do filtro */
+  --dash-critical: #e66767;
+  --dash-heat-lo: #1a2a3f;
+  --dash-heat-hi: #b7d3f6;
+  --max-width: 76rem;
   --prose-width: 44rem;
+}
+
+/* Remapeia os tokens para as seções escuras do esboço. */
+.surface-dark {
+  --color-bg: var(--dark-bg);
+  --color-surface: var(--dark-surface);
+  --color-border: var(--dark-border);
+  --color-text: var(--dark-text);
+  --color-muted: var(--dark-muted);
+  --color-accent-text: var(--brand-blue-light);
+  --color-rule: var(--dark-rule);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 *,
@@ -43,7 +136,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -53,11 +146,12 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: 1.6;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   text-decoration: none;
 }
 a:hover {
@@ -67,7 +161,11 @@ a:hover {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
   margin: 0 0 var(--space-4);
 }
 
@@ -97,6 +195,59 @@ svg {
 .prose li {
   color: var(--color-text);
 }
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-6) 0;
+  font-size: var(--text-sm);
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  /* No celular a tabela rola de lado em vez de espremer o texto em colunas estreitas. */
+  min-width: 10rem;
+}
+.prose th {
+  font-weight: 650;
+  border-bottom: 2px solid var(--color-rule);
+}
+.prose .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+.prose .cta a:hover {
+  text-decoration: none;
+}
+.prose blockquote {
+  margin: var(--space-6) 0;
+  padding: var(--space-2) var(--space-6);
+  border-left: 3px solid var(--color-accent);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: var(--tracking-title);
+}
+.prose blockquote p {
+  margin: 0;
+}
+.prose pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+}
 .prose code {
   font-family: var(--font-mono);
   font-size: 0.9em;
@@ -112,6 +263,7 @@ svg {
 .tag {
   display: inline-block;
   font-size: var(--text-sm);
+  letter-spacing: var(--tracking-small);
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -123,18 +275,51 @@ svg {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   font-weight: 600;
-  border: 1px solid var(--color-accent);
+  border: 2px solid var(--color-accent-text);
 }
 .button--primary {
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--color-accent-text);
+  border-color: var(--color-accent-text);
+  color: var(--color-on-accent);
 }
 .button--ghost {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent-text);
+}
+.surface-dark .button--primary {
+  color: var(--brand-ink);
+}
+
+.highlight {
   color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-blue-light);
+  outline-offset: 3px;
+}
+.button {
+  transition: transform var(--duration-press) ease-out, filter 150ms ease-out;
 }
 .button:hover {
   text-decoration: none;
   filter: brightness(1.1);
+}
+/* Resposta no toque/clique, não só ao soltar. */
+.button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  .button:active {
+    transform: none;
+  }
 }

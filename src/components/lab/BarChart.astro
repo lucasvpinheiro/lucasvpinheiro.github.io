@@ -1,0 +1,193 @@
+---
+// Barras horizontais em HTML e CSS (sem JavaScript), com tabela equivalente para leitores de tela.
+// Uma série só: a cor marca o destaque, e o rótulo do valor fica sempre visível ao lado da barra.
+interface Item {
+  label: string;
+  value: number;
+  /** Texto do valor ao lado da barra, já formatado. */
+  display: string;
+  /** Barras em destaque usam a cor da marca; as demais ficam em cinza. */
+  highlight?: boolean;
+  /** Texto extra no tooltip e na tabela. */
+  detail?: string;
+}
+interface Props {
+  title: string;
+  /** O que o leitor deve notar no gráfico, em uma frase. */
+  caption?: string;
+  items: Item[];
+  /** Linha de referência, por exemplo a média da frota. */
+  reference?: { value: number; label: string };
+  /** Cabeçalho das colunas da tabela. */
+  columns?: [string, string, string?];
+}
+const { title, caption, items, reference, columns = ['Item', 'Valor'] } = Astro.props;
+const max = Math.max(...items.map((i) => i.value), reference?.value ?? 0) || 1;
+const width = (v: number) => `${((100 * v) / max).toFixed(2)}%`;
+const hasDetail = items.some((i) => i.detail);
+---
+
+<figure class="chart">
+  <figcaption>
+    <strong>{title}</strong>
+    {caption && <span>{caption}</span>}
+  </figcaption>
+
+  <div class="rows" aria-hidden="true">
+    {
+      items.map((i) => (
+        <div class="row" title={`${i.label}: ${i.display}${i.detail ? ` · ${i.detail}` : ''}`}>
+          <span class="label">{i.label}</span>
+          <span class="track">
+            <span class:list={['bar', { 'bar--hl': i.highlight }]} style={`width: ${width(i.value)}`} />
+            {reference && <span class="ref" style={`left: ${width(reference.value)}`} />}
+          </span>
+          <span class="value">{i.display}</span>
+        </div>
+      ))
+    }
+    {
+      reference && (
+        <div class="row row--legend">
+          <span />
+          <span class="ref-label">
+            <span class="ref-swatch" /> {reference.label}
+          </span>
+          <span />
+        </div>
+      )
+    }
+  </div>
+
+  <details>
+    <summary>Ver em tabela</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{columns[0]}</th>
+          <th scope="col">{columns[1]}</th>
+          {hasDetail && <th scope="col">{columns[2] ?? 'Detalhe'}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          items.map((i) => (
+            <tr>
+              <th scope="row">{i.label}</th>
+              <td>{i.display}</td>
+              {hasDetail && <td>{i.detail}</td>}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<style>
+  .chart {
+    margin: var(--space-8) 0;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-6);
+  }
+  figcaption span {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .rows {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 7.5rem) 1fr minmax(4.5rem, auto);
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .label {
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track {
+    position: relative;
+    height: 1rem;
+    border-left: 1px solid var(--chart-grid);
+  }
+  .bar {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--chart-bar-muted);
+    border-radius: 0 4px 4px 0;
+  }
+  .bar--hl {
+    background: var(--chart-bar);
+  }
+  .ref {
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    border-left: 2px dashed var(--color-text);
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .row--legend {
+    margin-top: var(--space-2);
+  }
+  /* No celular, o rótulo vai para cima da barra para a barra ter a largura toda. */
+  @media (max-width: 34rem) {
+    .chart {
+      padding: var(--space-4);
+    }
+    .row {
+      grid-template-columns: 1fr minmax(3.5rem, auto);
+      row-gap: var(--space-1);
+    }
+    .label {
+      grid-column: 1 / -1;
+    }
+    .row--legend > span:empty {
+      display: none;
+    }
+  }
+  .ref-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-muted);
+  }
+  .ref-swatch {
+    display: inline-block;
+    width: 1rem;
+    border-top: 2px dashed var(--color-text);
+  }
+  details {
+    margin-top: var(--space-6);
+    font-size: var(--text-sm);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--color-accent-text);
+    font-weight: 600;
+  }
+  table {
+    margin-bottom: 0;
+  }
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

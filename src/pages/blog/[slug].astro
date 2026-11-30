@@ -1,0 +1,111 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getPublishedPosts, pillarLabels, readingTime } from '../../lib/posts';
+import { getPublishedCases } from '../../lib/cases';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, date, updated, pillar, series, tags, relatedCase, linkedin } = entry.data;
+const { Content } = await render(entry);
+const minutes = readingTime(entry.body);
+const related = relatedCase ? (await getPublishedCases()).find((c) => c.id === relatedCase) : undefined;
+---
+
+<Base title={title} description={description}>
+  <article class="container post">
+    <a href="/blog/" class="back">← Todos os artigos</a>
+
+    <header class="post__header">
+      <p class="muted meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <span> · atualizado em <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>}
+        <span> · {minutes} min de leitura · {pillarLabels[pillar]}</span>
+      </p>
+      {series && <p class="series">Série: {series}</p>}
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post__footer">
+      {
+        related && (
+          <a class="button button--primary" href={`/cases/${related.id}/`}>
+            Leia o case completo
+          </a>
+        )
+      }
+      {
+        linkedin && (
+          <a class="button button--ghost" href={linkedin}>
+            Comentar no LinkedIn
+          </a>
+        )
+      }
+      {
+        tags.length > 0 && (
+          <ul class="tags">
+            {tags.map((t) => (
+              <li class="tag">{t}</li>
+            ))}
+          </ul>
+        )
+      }
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post {
+    padding-block: var(--space-12);
+  }
+  .back {
+    font-size: var(--text-sm);
+  }
+  .post__header {
+    margin-top: var(--space-6);
+    max-width: var(--prose-width);
+  }
+  .meta {
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-2);
+  }
+  .series {
+    color: var(--color-accent-text);
+    font-weight: 600;
+    margin: 0 0 var(--space-2);
+  }
+  h1 {
+    font-size: var(--text-2xl);
+  }
+  .lead {
+    font-size: var(--text-lg);
+  }
+  .post__footer {
+    max-width: var(--prose-width);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 2px solid var(--color-rule);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+</style>

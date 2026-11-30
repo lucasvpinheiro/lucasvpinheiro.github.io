@@ -51,3 +51,11 @@ As cores, fontes e espaçamentos ficam só em `src/styles/global.css`. Para apli
 ## Antes de publicar
 
 Veja as regras de confidencialidade em `CLAUDE.md`.
+
+## Currículo
+
+Salve o PDF como `public/curriculo/curriculo-lucas-vicente.pdf`. O botão "Currículo (PDF)" da página de contato só aparece quando esse arquivo existe. Para atualizar, substitua o arquivo com o mesmo nome.
+
+## Windows com Controle de Aplicativos
+
+Se o `npm run dev` ou o `npm run build` falhar com "An Application Control policy has blocked this file", rode `npm run fix:windows` depois do `npm install`. O script instala as versões WebAssembly dos dois binários que o Windows bloqueia. No GitHub Actions isso não é necessário.

@@ -1,0 +1,9 @@
+cliente;segmento;regiao;distancia_km
+Cliente A;Indústria;Região 1;85
+Cliente B;Varejo;Região 2;160
+Cliente C;Agronegócio;Região 5;430
+Cliente D;Indústria;Região 3;270
+Cliente E;Varejo;Região 1;60
+Cliente F;Atacado;Região 4;320
+Cliente G;Agronegócio;Região 5;390
+Cliente H;Indústria;Região 3;210

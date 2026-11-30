@@ -4,3 +4,9 @@ dist/
 .env
 .env.*
 .DS_Store
+
+ROADMAP.md
+.claude/settings.local.json
+
+ROADMAP.md
+.claude/settings.local.json

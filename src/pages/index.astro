@@ -1,59 +1,192 @@
 ---
 import Base from '../layouts/Base.astro';
 import CaseCard from '../components/CaseCard.astro';
+import PostCard from '../components/PostCard.astro';
 import { getPublishedCases } from '../lib/cases';
+import { getPublishedPosts } from '../lib/posts';
+import { Image } from 'astro:assets';
+import photo from '../assets/lucas.webp';
 
 const cases = await getPublishedCases();
 const featured = cases.filter((c) => c.data.featured).slice(0, 3);
+const posts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Base>
   <section class="hero container">
-    <p class="eyebrow">Analista de Dados & FP&A</p>
-    <h1>Eu desenho a arquitetura.<br />A IA acelera a construção.</h1>
+    <p class="hello"><span aria-hidden="true">&gt;_ </span>Olá, Mundo!</p>
+    <p class="hero__intro">Oi, sou <span class="highlight">Lucas</span>,</p>
+    <h1>Analista de Dados &amp; FP&amp;A</h1>
     <p class="lead muted">
       Construo sistemas de dados que viram decisão: integrações com ERP e CRM, data lakes em produção e
       automações com IA feitas com método.
     </p>
-    <div class="hero__actions">
-      <a class="button button--primary" href="/cases/">Ver cases</a>
-      <a class="button button--ghost" href="/contato/">Falar comigo</a>
+
+    <div class="hero__visual">
+      <Image
+        src={photo}
+        alt="Lucas Vicente sorrindo, de óculos e camiseta azul, diante de um semicírculo azul"
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 40rem) 92vw, 36rem"
+        loading="eager"
+        fetchpriority="high"
+        class="hero__photo"
+      />
+      <p class="hero__stat"><strong>+5 anos</strong> <span>com dados e decisão de negócio</span></p>
     </div>
   </section>
 
-  <section class="container">
-    <h2>Cases em destaque</h2>
-    <div class="grid">
-      {featured.map((entry) => <CaseCard entry={entry} />)}
+  <section class="panel surface-dark">
+    <div class="container">
+      <header class="panel__header">
+        <h2>Cases em <span class="highlight">destaque</span></h2>
+        <p class="muted">Projetos que mostram como eu trabalho, do problema ao resultado.</p>
+      </header>
+      <div class="grid">
+        {featured.map((entry) => <CaseCard entry={entry} />)}
+      </div>
+
+      {
+        posts.length > 0 && (
+          <>
+            <header class="panel__header panel__header--spaced">
+              <h2>
+                Últimos <span class="highlight">artigos</span>
+              </h2>
+              <p class="muted">Bastidores da construção, decisões e aprendizados.</p>
+            </header>
+            <div class="grid">
+              {posts.map((entry) => (
+                <PostCard entry={entry} />
+              ))}
+            </div>
+            <p class="panel__more">
+              <a href="/blog/">Ver todos os artigos →</a>
+            </p>
+          </>
+        )
+      }
     </div>
   </section>
 </Base>
 
 <style>
   .hero {
-    padding-block: var(--space-16) var(--space-12);
+    padding-top: var(--space-16);
+    text-align: center;
   }
-  .eyebrow {
-    color: var(--color-accent);
+  /* "Olá, Mundo!": o primeiro programa de quem aprende a programar. */
+  .hello {
+    display: inline-block;
+    margin: 0 0 var(--space-6);
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.18);
+  }
+  .hello span {
+    color: var(--color-accent-text);
+  }
+  .hero__intro {
+    font-family: var(--font-display);
     font-weight: 600;
-    margin: 0 0 var(--space-4);
+    font-size: var(--text-hero-sub);
+    letter-spacing: var(--tracking-title);
+    line-height: 1.1;
+    margin: 0;
   }
   h1 {
     font-size: var(--text-3xl);
-    max-width: 18ch;
+    font-weight: 750;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.02;
+    margin: 0 auto var(--space-6);
   }
   .lead {
     font-size: var(--text-lg);
     max-width: 40rem;
+    margin-inline: auto;
   }
-  .hero__actions {
+  .hero__visual {
+    position: relative;
+    margin-top: var(--space-12);
+  }
+  /* A foto encosta na seção escura, como no esboço. */
+  .hero__photo {
+    display: block;
+    width: min(100%, 36rem);
+    height: auto;
+    margin-inline: auto;
+  }
+  .hero__stat {
+    position: absolute;
+    right: 0;
+    top: 30%;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 0;
+    padding-bottom: var(--space-2);
+    border-bottom: 4px solid var(--color-rule);
+  }
+  .hero__stat strong {
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.1;
+  }
+  .hero__stat span {
+    color: var(--color-muted);
+    font-weight: 600;
+    max-width: 14ch;
+    text-align: right;
+  }
+  @media (max-width: 56rem) {
+    .hero__stat {
+      position: static;
+      align-items: center;
+      margin-bottom: var(--space-8);
+    }
+    .hero__stat span {
+      text-align: center;
+      max-width: none;
+    }
+    .hero__visual {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+  }
+  .panel {
+    position: relative;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-block: var(--space-16);
+  }
+  .panel__header {
     display: flex;
+    justify-content: space-between;
+    align-items: end;
     gap: var(--space-4);
-    margin-top: var(--space-8);
     flex-wrap: wrap;
+    padding-bottom: var(--space-6);
+    margin-bottom: var(--space-8);
+    border-bottom: 2px solid var(--color-rule);
   }
-  h2 {
+  .panel__header--spaced {
+    margin-top: var(--space-16);
+  }
+  .panel__header h2 {
     font-size: var(--text-xl);
+    margin: 0;
+  }
+  .panel__header p {
+    margin: 0;
+    max-width: 22rem;
+    font-weight: 300;
+  }
+  .panel__more {
+    margin-top: var(--space-8);
+    text-align: right;
   }
   .grid {
     display: grid;

@@ -1,0 +1,627 @@
+---
+// Apresentação do experimento "Frota sob a lupa" em slides 16:9.
+// Serve de fonte para o PDF em public/apresentacoes/frota-sob-a-lupa.pdf (ver scripts/gerar-pdf-apresentacao.mjs).
+import '../../../styles/global.css';
+import r from '../../../data/logistica-resumo.json';
+import d from '../../../data/logistica-dashboard.json';
+import { reais, reais2, reaisCurto, numero, pct } from '../../../lib/formato';
+
+const t = r.totais;
+const oculto = t.custo_km_vazio + t.custo_espera + t.estadia_nao_cobrada + t.multas_absorvidas_valor;
+const pctFrete = (100 * oculto) / t.receita_frete;
+const partes = [
+  { nome: 'Km rodado vazio', valor: t.custo_km_vazio, cor: 'var(--dash-empty)' },
+  { nome: 'Caminhão parado', valor: t.custo_espera, cor: 'var(--dash-wait)' },
+  { nome: 'Estadia não cobrada', valor: t.estadia_nao_cobrada, cor: 'var(--dash-fee)' },
+  { nome: 'Multas absorvidas', valor: t.multas_absorvidas_valor, cor: 'var(--dash-fine)' },
+];
+
+const clientes = [...r.por_cliente].sort((a, b) => b.pct_retorno_vazio - a.pct_retorno_vazio);
+
+// Espera média na entrega por cliente e dia, calculada da base do dashboard.
+const V = d.viagens;
+const heat = d.clientes.map((_, ci) =>
+  d.dias.map((_, di) => {
+    let s = 0;
+    let n = 0;
+    for (let i = 0; i < V.mes.length; i++)
+      if (V.cli[i] === ci && V.dia[i] === di) {
+        s += V.espEntrega[i];
+        n++;
+      }
+    return n ? s / n : 0;
+  }),
+);
+const HEAT_MAX = 9;
+
+const motoristas = r.por_motorista.slice(0, 6);
+const maxMot = motoristas[0].valor;
+const mediaPorTipo = Object.fromEntries(
+  ['Carreta', 'Truck', 'Toco'].map((tipo) => {
+    const vs = r.por_veiculo.filter((v) => v.tipo === tipo);
+    return [tipo, vs.reduce((s, v) => s + v.pct_km_vazio, 0) / vs.length];
+  }),
+);
+const piores = r.por_veiculo.filter((v) => v.pct_km_vazio > mediaPorTipo[v.tipo] + 5);
+const site = 'lucasvpinheiro.github.io';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Frota sob a lupa · Apresentação</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="deck">
+    <!-- 1. Capa -->
+    <section class="slide slide--dark cover">
+      <p class="tag-line"><span class="dot"></span> Laboratório · dados fictícios</p>
+      <h1>Frota<br />sob a lupa</h1>
+      <p class="lead">Onde uma transportadora perde dinheiro sem perceber, e quanto isso custa.</p>
+      <div class="cover__foot">
+        <div>
+          <strong>Lucas Vicente</strong>
+          <span>Analista de Dados e FP&A</span>
+        </div>
+        <span>{site}</span>
+      </div>
+      <svg class="cover__art" viewBox="0 0 400 400" aria-hidden="true">
+        {
+          Array.from({ length: 9 }, (_, i) => (
+            <circle cx="400" cy="400" r={60 + i * 42} fill="none" stroke="var(--brand-blue)" stroke-opacity={0.5 - i * 0.05} />
+          ))
+        }
+      </svg>
+    </section>
+
+    <!-- 2. Resumo -->
+    <section class="slide">
+      <p class="kicker">Resumo</p>
+      <h2>Em seis meses, {reaisCurto(oculto)} escaparam em custos que não têm linha própria na DRE.</h2>
+      <div class="summary">
+        <div class="big">
+          <strong>{reaisCurto(oculto)}</strong>
+          <span>de custo oculto, {pct(pctFrete)} do valor faturado em frete</span>
+          <div class="stackbar" role="img" aria-label="Composição do custo oculto">
+            {partes.map((p) => <i style={`flex-grow:${p.valor};background:${p.cor}`} />)}
+          </div>
+          <ul class="parts">
+            {
+              partes.map((p) => (
+                <li>
+                  <i style={`background:${p.cor}`} />
+                  {p.nome}
+                  <b>{reaisCurto(p.valor)}</b>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <ul class="facts">
+          <li><b>{pct(t.pct_km_vazio)}</b> dos quilômetros rodados sem carga</li>
+          <li><b>{numero(t.horas_espera)} h</b> de caminhão parado em carga e descarga</li>
+          <li><b>{pct(t.pct_multas_absorvidas)}</b> do valor das multas pago pela empresa</li>
+        </ul>
+      </div>
+      <p class="foot">Base: {t.veiculos} veículos, {t.clientes} clientes, {numero(t.viagens)} viagens, mai–out/2026. Dados gerados para o exemplo.</p>
+    </section>
+
+    <!-- 3. Volta vazia -->
+    <section class="slide">
+      <p class="kicker">1 · Volta vazia</p>
+      <h2>Três clientes distantes concentram as voltas sem carga.</h2>
+      <div class="two">
+        <div class="bars">
+          {
+            clientes.map((c) => (
+              <div class="bar">
+                <span>{c.cliente}</span>
+                <span class="track">
+                  <i class:list={[{ hl: c.pct_retorno_vazio > 60 }]} style={`width:${c.pct_retorno_vazio}%`} />
+                </span>
+                <b>{pct(c.pct_retorno_vazio)}</b>
+              </div>
+            ))
+          }
+          <p class="caption">Viagens que voltaram vazias, por cliente</p>
+        </div>
+        <div class="note">
+          <strong>{reaisCurto(t.custo_km_vazio)}</strong>
+          <span>gastos rodando sem carga no semestre</span>
+          <p>
+            A rota explica boa parte, mas não tudo: {piores.map((v) => `${v.veiculo} (${v.tipo.toLowerCase()})`).join(' e ')}
+            rodam vazios bem acima da média do próprio tipo. É uma questão de programação.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tempo parado -->
+    <section class="slide">
+      <p class="kicker">2 · Tempo parado</p>
+      <h2>Os clientes C e F seguram o caminhão além das 5 horas livres em todos os dias da semana.</h2>
+      <div class="two">
+        <div>
+          <div class="heat">
+            <span />
+            {d.dias.map((dia) => <span class="h">{dia}</span>)}
+            {
+              d.clientes.map((c, ci) => (
+                <>
+                  <span class="row">{c.id.replace('Cliente ', 'Cli. ')}</span>
+                  {heat[ci].map((v) => {
+                    const p = Math.min(100, (v / HEAT_MAX) * 100);
+                    return (
+                      <span
+                        class:list={['cell', { hot: v > 5 }]}
+                        style={`background:color-mix(in oklab, var(--brand-blue-dark) ${p.toFixed(0)}%, var(--color-surface));color:${p > 50 ? 'var(--brand-white)' : 'var(--color-text)'}`}
+                      >
+                        {v.toFixed(1).replace('.', ',')}
+                      </span>
+                    );
+                  })}
+                </>
+              ))
+            }
+          </div>
+          <p class="caption">Espera média na entrega, em horas. Contorno vermelho: acima de 5 h.</p>
+        </div>
+        <div class="note">
+          <strong>{reaisCurto(t.custo_espera)}</strong>
+          <span>em caminhão e motorista parados</span>
+          <p>
+            Da estadia que a lei permite cobrar, só {reais(t.estadia_faturada)} de {reais(t.estadia_devida)} foram faturados. E mesmo
+            cobrando tudo, a estadia legal cobre pouco do custo real: quem resolve é o contrato.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Multas -->
+    <section class="slide">
+      <p class="kicker">3 · Multas</p>
+      <h2>Metade do valor das multas fica com a empresa, e uma parte por falta de um prazo.</h2>
+      <div class="two">
+        <div class="bars">
+          {
+            motoristas.map((m, i) => (
+              <div class="bar">
+                <span>{m.motorista}</span>
+                <span class="track">
+                  <i class:list={[{ hl: i < 4 }]} style={`width:${(100 * m.valor) / maxMot}%`} />
+                </span>
+                <b>{reais(m.valor)}</b>
+              </div>
+            ))
+          }
+          <p class="caption">Valor das multas por motorista (os 6 maiores)</p>
+        </div>
+        <div class="note">
+          <strong>{t.multas_nao_indicadas} multas</strong>
+          <span>{reais(t.multas_nao_indicadas_valor)} pagos porque o condutor não foi indicado no prazo</span>
+          <p>
+            Quatro motoristas somam {pct(t.top4_motoristas_pct_valor)} do valor. O caminho é treinamento e acompanhamento, com a
+            política de repasse definida em contrato.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Recomendações -->
+    <section class="slide">
+      <p class="kicker">O que eu faria</p>
+      <h2>Três ações, cada uma com dono e número para acompanhar.</h2>
+      <ol class="actions">
+        <li>
+          <span class="n">1</span>
+          <h3>Carga de retorno</h3>
+          <p>Buscar frete de volta nas regiões dos clientes C, F e G e revisar a programação de {piores.map((v) => v.veiculo).join(' e ')}.</p>
+          <b>≈ {reaisCurto(r.cenarios.reduzir_km_vazio_5pp)}</b>
+          <small>por semestre a cada 5 pontos a menos de km vazio</small>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Estadia e agendamento</h3>
+          <p>Cobrar a estadia devida e negociar janela de descarga com os clientes C e F.</p>
+          <b>{reaisCurto(t.estadia_nao_cobrada)}</b>
+          <small>de estadia não cobrada no semestre</small>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Rotina de multas</h3>
+          <p>Indicar o condutor dentro do prazo e acompanhar os 4 motoristas com mais infrações.</p>
+          <b>{reaisCurto(t.multas_nao_indicadas_valor)}</b>
+          <small>pagos só por falta de indicação</small>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 7. Método -->
+    <section class="slide slide--dark">
+      <p class="kicker">Como foi feito</p>
+      <h2>Eu desenho a arquitetura.<br /><span class="hl">A IA acelera a construção.</span></h2>
+      <div class="method">
+        <div>
+          <h3>Dados</h3>
+          <p>
+            Seis meses de operação gerados por script, com premissas abertas: diesel a {reais2(r.premissas.preco_diesel)}
+            o litro, 5 horas livres de estadia (Lei 11.442/2007) e valores de multa do Código de Trânsito.
+          </p>
+        </div>
+        <div>
+          <h3>Meu papel</h3>
+          <p>Definir as perguntas, as premissas e os indicadores, e conferir os totais contra os arquivos brutos.</p>
+        </div>
+        <div>
+          <h3>Papel da IA</h3>
+          <p>Escrever o gerador de dados, o painel interativo e esta apresentação a partir da especificação.</p>
+        </div>
+      </div>
+      <div class="cover__foot">
+        <div>
+          <strong>Lucas Vicente</strong>
+          <span>Painel interativo, dados e premissas em</span>
+        </div>
+        <span>{site}/laboratorio/logistica-frota</span>
+      </div>
+    </section>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+  html,
+  body.deck {
+    margin: 0;
+    background: var(--dash-bg);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .deck {
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    display: grid;
+    justify-content: center;
+    gap: var(--space-8);
+    padding: var(--space-8) 0;
+  }
+  .slide {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    box-sizing: border-box;
+    padding: 64px 80px;
+    background: var(--color-bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+  }
+  .slide--dark {
+    background: var(--dash-bg);
+    color: var(--dash-text);
+  }
+  @media print {
+    .deck {
+      display: block;
+      padding: 0;
+    }
+  }
+  @media screen and (max-width: 1320px) {
+    .slide {
+      zoom: 0.6;
+    }
+  }
+
+  .kicker {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+  }
+  .slide--dark .kicker {
+    color: var(--brand-blue-light);
+  }
+  .slide h2 {
+    margin: 0 0 40px;
+    font-size: 38px;
+    line-height: 1.15;
+    letter-spacing: var(--tracking-title);
+    max-width: 1000px;
+  }
+  .hl {
+    color: var(--brand-blue-light);
+  }
+  .foot,
+  .caption {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .foot {
+    margin-top: auto;
+  }
+
+  /* Capa */
+  .cover h1 {
+    margin: auto 0 20px;
+    font-size: 112px;
+    line-height: 0.95;
+    letter-spacing: var(--tracking-display);
+  }
+  .tag-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 16px;
+    color: var(--dash-muted);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dash-wait);
+  }
+  .lead {
+    margin: 0 0 48px;
+    font-size: 26px;
+    max-width: 640px;
+    color: var(--dash-muted);
+  }
+  .cover__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--dash-grid);
+    font-size: 16px;
+    color: var(--dash-muted);
+  }
+  .cover__foot strong {
+    display: block;
+    color: var(--dash-text);
+    font-size: 20px;
+  }
+  .cover__art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 560px;
+    height: 560px;
+  }
+
+  /* Resumo */
+  .summary {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .big strong {
+    display: block;
+    font-size: 96px;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    color: var(--color-accent-text);
+  }
+  .big > span {
+    display: block;
+    margin: 8px 0 28px;
+    font-size: 18px;
+    color: var(--color-muted);
+  }
+  .stackbar {
+    display: flex;
+    gap: 3px;
+    height: 22px;
+    margin-bottom: 18px;
+  }
+  .stackbar i:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  .stackbar i:last-child {
+    border-radius: 0 6px 6px 0;
+  }
+  .parts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    font-size: 16px;
+  }
+  .parts li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .parts i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .parts b {
+    margin-left: auto;
+  }
+  .facts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .facts li {
+    padding: 18px 24px;
+    border-left: 4px solid var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 0 12px 12px 0;
+    font-size: 18px;
+  }
+  .facts b {
+    display: block;
+    font-size: 34px;
+    letter-spacing: var(--tracking-title);
+  }
+
+  /* Duas colunas: gráfico + nota */
+  .two {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+  .bars {
+    display: grid;
+    gap: 12px;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 100px 1fr 96px;
+    gap: 16px;
+    align-items: center;
+    font-size: 17px;
+  }
+  .bar b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    height: 22px;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    background: var(--chart-bar-muted);
+    border-radius: 0 6px 6px 0;
+  }
+  .track i.hl {
+    background: var(--chart-bar);
+  }
+  .note strong {
+    display: block;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    color: var(--color-accent-text);
+  }
+  .note > span {
+    display: block;
+    margin: 8px 0 24px;
+    font-size: 18px;
+    color: var(--color-muted);
+  }
+  .note p {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  /* Mapa de calor */
+  .heat {
+    display: grid;
+    grid-template-columns: 64px repeat(6, 1fr);
+    gap: 4px;
+    font-size: 15px;
+  }
+  .heat .h {
+    text-align: center;
+    color: var(--color-muted);
+  }
+  .heat .row {
+    display: flex;
+    align-items: center;
+    color: var(--color-muted);
+  }
+  .heat .cell {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .heat .cell.hot {
+    box-shadow: inset 0 0 0 3px var(--dash-critical);
+  }
+
+  /* Recomendações */
+  .actions {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    flex: 1;
+  }
+  .actions li {
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+  }
+  .actions .n {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-accent-text);
+    color: var(--brand-white);
+    font-weight: 700;
+  }
+  .actions h3 {
+    margin: 20px 0 8px;
+    font-size: 24px;
+  }
+  .actions p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .actions b {
+    margin-top: auto;
+    font-size: 40px;
+    letter-spacing: var(--tracking-title);
+    color: var(--color-accent-text);
+  }
+  .actions small {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  /* Método */
+  .method {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+  .method h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    color: var(--brand-blue-light);
+  }
+  .method p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--dash-muted);
+  }
+</style>

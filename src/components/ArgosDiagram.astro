@@ -2,7 +2,7 @@
 // Diagrama genérico da arquitetura do Argos.
 // Mostra só o método (fontes → camadas → API → telas), sem nomes de tabelas,
 // rotas, servidores ou qualquer dado interno.
-const sources = ['ERP (SOAP e REST)', 'CRM (leitura em massa)', 'PDV', 'Planilhas financeiras'];
+const sources = ['ERP (SOAP e REST)', 'CRM (leitura em massa)', 'PDV', 'Contas a pagar (planilha)', 'Folha (PDF)'];
 const layers = [
   { name: 'Bronze', text: 'Retorno bruto das extrações' },
   { name: 'Silver', text: 'Dados limpos e padronizados' },
@@ -13,7 +13,7 @@ const layers = [
 <figure class="diagram">
   <svg viewBox="0 0 880 330" role="img" aria-labelledby="argos-diagram-title">
     <title id="argos-diagram-title">
-      Fluxo do Argos: quatro fontes alimentam extrações agendadas, que gravam nas camadas bronze, silver e gold;
+      Fluxo do Argos: cinco fontes alimentam extrações agendadas, que gravam nas camadas bronze, silver e gold;
       uma API com login por perfil serve as telas.
     </title>
     <defs>
@@ -26,9 +26,9 @@ const layers = [
     {
       sources.map((s, i) => (
         <g>
-          <rect x="10" y={40 + i * 66} width="210" height="50" rx="8" class="box" />
-          <text x="115" y={70 + i * 66} text-anchor="middle" class="small">{s}</text>
-          <line x1="220" y1={65 + i * 66} x2="268" y2="165" class="edge" marker-end="url(#arrow)" />
+          <rect x="10" y={36 + i * 56} width="210" height="44" rx="8" class="box" />
+          <text x="115" y={63 + i * 56} text-anchor="middle" class="small">{s}</text>
+          <line x1="220" y1={58 + i * 56} x2="268" y2="165" class="edge" marker-end="url(#arrow)" />
         </g>
       ))
     }

@@ -1,0 +1,71 @@
+---
+title: 'Construindo o Argos #3: o corpo, stack e arquitetura'
+description: 'Python, SQLite, FastAPI e React sustentando gigabytes de dados, quatro tentativas de hospedagem e telas que foram de mais de 40 segundos para menos de um.'
+date: 2026-11-24
+pillar: 'engenharia-de-dados'
+series: 'Construindo o Argos'
+tags: ['Arquitetura medalhão', 'Python', 'FastAPI', 'Performance']
+relatedCase: 'argos'
+status: 'publicado'
+---
+
+import ArgosDiagram from '../../components/ArgosDiagram.astro';
+
+Quando se fala em data lake, a imagem que vem é de nuvem, cluster e ferramenta cara. O Argos foi por outro caminho: componentes simples, organizados em camadas bem separadas.
+
+## A stack, peça por peça
+
+| Camada | Tecnologia | Por quê |
+|---|---|---|
+| Dados e API | **Python** | Um ecossistema só para SOAP, XML, PDF, planilhas e APIs, da extração ao servidor. |
+| Integração com o sistema de gestão | **SOAP** com WS-Security e **REST** | O sistema expõe dados pelos dois caminhos, cada um com suas regras. |
+| Bancos | **SQLite** em modo WAL, um banco por fonte | Zero infraestrutura, leitura concorrente e bom o bastante para gigabytes. |
+| API | **FastAPI** | Rotas tipadas, rápidas de escrever, com compressão e cache em memória. |
+| Interface | **React, TypeScript, Vite e Recharts** | Telas ricas, gráficos e modo TV num único aplicativo. |
+| CRM | **API REST e leitura em massa**, OAuth, somente leitura | Fonte oficial de oportunidades, contratos e entregas. |
+| Autenticação | **Supabase Auth** | Login pronto e perfis por tela, com o token validado na API. |
+| Documentos | **pypdf** e **openpyxl** | A DRE depende de arquivos que o Financeiro já produz. |
+| Agendamento | **Agendador de tarefas do Windows** | Roda no servidor da empresa, sem serviço extra. |
+| Testes | **unittest** | Regras de carga, conferência e cancelamento cobertas por teste. |
+
+## A arquitetura em camadas
+
+<ArgosDiagram />
+
+- **Bronze** guarda o retorno bruto de cada chamada. Nada se perde, e qualquer número pode ser refeito desde a origem.
+- **Silver** organiza o bruto em dimensões e fatos: clientes, produtos, prestadores, faturamento, cobranças, exames, agendamentos, oportunidades e contratos.
+- **Gold** não é uma tabela. São rotas da API que calculam o resumo de cada tela na hora, com cache. Cada tela recebe só o que mostra.
+- **Um banco por fonte.** Uma falha numa fonte não contamina as outras.
+
+## De 40 segundos a quase instantâneo
+
+| Problema | O que resolveu |
+|---|---|
+| A tela inicial baixava cerca de 279 MB de JSON e mais de 400 mil registros. Levava mais de 40 segundos. | Carga sob demanda, compressão, cache de 3 minutos e índices: cerca de 5 segundos. |
+| Uma tela gerencial ainda transferia perto de 285 MB. | Camada Gold: indicadores com cerca de 3 KB, respondidos em menos de 1 milissegundo quando estão em cache. |
+| O cache de uma tela se perdia sozinho. | A conexão de leitura recriava as views a cada acesso. A recriação saiu do caminho de leitura. |
+| A carga mensal de exames levava de 64 a 76 minutos. | A data final da extração passou a parar no último dia do mês, e as contagens saíram de dentro do laço. |
+
+## Hospedagem: quatro tentativas até o modelo certo
+
+1. **Servidor local com túnel temporário.** Rápido para validar com a diretoria, mas o endereço mudava a cada queda e não havia controle real de acesso.
+2. **Nuvem com Docker.** Ficou no papel. Mandar dados de saúde ocupacional para fora da empresa pesava mais do que a comodidade.
+3. **Pacote offline.** Python e Node portáteis, versões lado a lado e verificação de integridade, pronto para instalar sem internet.
+4. **Servidor interno.** A API roda como tarefa agendada e um proxy cuida do HTTPS. O dado sensível fica dentro da empresa.
+
+## LGPD desde o desenho
+
+Dado de saúde é sensível. Algumas decisões vieram daí:
+
+- a autenticação vem ligada por padrão, e a instalação não sobe sem ela;
+- o cache é privado e a documentação automática da API fica desligada;
+- documentos de prestadores são guardados como hash, com o final mascarado;
+- o manual do usuário foi ilustrado com **dados fictícios**, gerados por um ambiente de demonstração que troca nomes, códigos e valores sem tocar no Argos de produção.
+
+## O que aprendi nesta parte
+
+- **Simples primeiro, mas com camadas.** SQLite e tarefas agendadas sustentaram gigabytes e dezenas de rotinas porque o desenho separou extração, tradução e exibição.
+- **Otimize depois de estabilizar.** Adiei a camada Gold de propósito, até as views pararem de mudar, para não refazer trabalho.
+- **Quem garante o acesso é a API, não a tela.** A permissão precisa cobrir a aba e também todas as rotas que ela consome.
+- **O dado sensível define a hospedagem.** A decisão de manter o Argos dentro da empresa veio da natureza do dado, não da tecnologia.
+- **Congelar sem migrar não congela.** Declarar uma versão estável só vale se o trabalho do dia a dia passar a acontecer nela, e não no ambiente experimental.

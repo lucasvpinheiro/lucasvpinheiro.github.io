@@ -25,5 +25,8 @@ O Argos e o processo de FP&A são propriedade do empregador e tratam dados de sa
 - falhas de segurança, pendências ou riscos internos;
 - código do Argos.
 
+Exceção para imagens: os prints do "Argos · Manual do usuário" usam dados fictícios e podem ser usados.
+Mesmo assim, recorte antes de publicar tudo que mostre o nome da empresa, nomes de unidades ou cidades e nomes de pessoas.
+
 Mostrar o método e a arquitetura em termos genéricos. O nome da empresa só aparece com autorização da Diretoria.
 Textos entre [colchetes] são lacunas para o Lucas preencher; não inventar números ou fatos para preenchê-las.

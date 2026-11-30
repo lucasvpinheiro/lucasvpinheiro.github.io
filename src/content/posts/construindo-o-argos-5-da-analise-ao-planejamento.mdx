@@ -1,0 +1,51 @@
+---
+title: 'Construindo o Argos #5: a visão, das análises ao planejamento'
+description: 'O painel começou para responder quanto a empresa faturou. Seis meses depois, sustenta o planejamento do ano seguinte e mede se ele está acontecendo.'
+date: 2026-12-01
+pillar: 'fpa'
+series: 'Construindo o Argos'
+tags: ['FP&A', 'Planejamento estratégico', 'Orçamento', 'Análise de dados']
+relatedCase: 'argos'
+status: 'publicado'
+---
+
+Um painel de dados só se paga quando muda uma decisão. Esta é a parte da série em que o Argos deixa de ser infraestrutura e vira gestão.
+
+## As análises que ele tornou possíveis
+
+- **Conciliação de exames.** Comparei exame realizado com exame faturado, mês a mês. Antes da valorização, só uma pequena parte batia. Depois, a grande maioria. Medir o tempo entre o exame e a valorização explicou por que o mês "fecha" depois do mês.
+- **Faturamento × cobrança.** Uma conferência automática por empresa classifica cada caso como OK, alerta ou sem cobrança, com tolerância de R$ 1. A cobrança retroativa aparece à parte, para não parecer lacuna.
+- **Clientes recorrentes.** Cancelamentos confirmados por fotografias do cadastro e, depois, pelos contratos do CRM.
+- **Relatório gerencial mensal.** Cada indicador ganhou um nível de maturidade. Um indicador com maturidade baixa por falta de fonte também é informação.
+- **Comercial.** Funis por etapa, performance por equipe e propostas paradas.
+- **Rede credenciada.** Crescimento da rede, margem e mapa de concentração.
+- **DRE gerencial por unidade.** Pela primeira vez, receita e custo por clínica, escritório e rede credenciada, a partir de arquivos que o Financeiro já produzia.
+
+## Do painel ao planejamento
+
+O planejamento estratégico do ano seguinte foi construído inteiramente sobre números do Argos. Sem ele, cada premissa teria sido uma estimativa de planilha.
+
+1. **A fotografia de partida.** Faturamento, crescimento em 12 meses, base de clientes, ticket médio, exames por dia útil e margem por canal, todos com fonte rastreável.
+2. **As barreiras, medidas.** Conversão comercial, propostas paradas e capacidade das clínicas, cada uma com um número, não com uma impressão.
+3. **Versões da meta.** O cenário foi refeito algumas vezes até chegar a um orçamento apoiado só na operação que a empresa já tem.
+4. **O orçamento desdobrado.** Por unidade, linha de receita, departamento e mês. Exames por clínica por dia útil, metas comerciais por equipe calibradas pelo ritmo real do ano, tetos de despesa por grupo e o primeiro trimestre em detalhe, com marcos e responsáveis.
+5. **O acompanhamento.** Cada meta tem dono, cadência e a tela do Argos em que será acompanhada.
+
+## O ciclo que se fechou
+
+```
+dado bruto → número confiável → análise → meta → acompanhamento no Argos
+     ▲                                                      │
+     └──────────── a meta mostra que dado ainda falta ◄──────┘
+```
+
+Os indicadores marcados como "ajustar" no planejamento eram exatamente os que o Argos já tinha o dado, mas ainda não tinha tela. Isso virou o backlog da ferramenta.
+
+## O que aprendi nesta parte
+
+- **Análise boa nasce de dado chato bem feito.** As conclusões do planejamento só foram possíveis porque, meses antes, decidi qual era a fonte oficial de cada exame.
+- **O planejamento expõe o que o dado não sabe.** Inadimplência, conversão e custo por unidade só entraram na conversa porque o Argos mostrou que não tinham fonte.
+- **Meta sem tela é desejo.** Cada meta foi escrita junto com a tela em que será acompanhada.
+- **Reconstruir é sinal de maturidade, não de fracasso.** Relançar a base a partir de uma carga limpa, em vez de promover o ambiente experimental, é o que dá ao Argos uma fundação para os próximos anos.
+
+Este é o último artigo da série. O case completo, com a arquitetura e as decisões em um só lugar, está na página do Argos.

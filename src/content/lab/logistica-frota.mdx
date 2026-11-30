@@ -1,0 +1,171 @@
+---
+title: 'Frota sob a lupa: volta vazia, tempo parado e multas'
+question: 'Onde uma transportadora perde dinheiro sem perceber, e quanto isso custa por mês?'
+summary: 'Seis meses de operação inventada de uma frota de 20 caminhões: quilômetros rodados sem carga, horas paradas esperando carga ou descarga e multas absorvidas pela empresa, tudo convertido em reais.'
+pillar: 'fpa'
+stage: 'em-andamento'
+stack: ['Node.js', 'CSV', 'Astro', 'FP&A']
+order: 6
+---
+
+import StatGrid from '../../components/lab/StatGrid.astro';
+import BarChart from '../../components/lab/BarChart.astro';
+import r from '../../data/logistica-resumo.json';
+import { reais, reais2, reaisCurto, numero, pct, horas } from '../../lib/formato';
+
+export const t = r.totais;
+export const mediaFrota = t.pct_km_vazio;
+export const mediaPorTipo = Object.fromEntries(
+  ['Carreta', 'Truck', 'Toco'].map((tipo) => {
+    const vs = r.por_veiculo.filter((v) => v.tipo === tipo);
+    return [tipo, vs.reduce((s, v) => s + v.pct_km_vazio, 0) / vs.length];
+  }),
+);
+export const veiculosPiores = r.por_veiculo.filter((v) => v.pct_km_vazio > mediaPorTipo[v.tipo] + 5).map((v) => v.veiculo);
+export const clientesEspera = [...r.por_cliente].sort((a, b) => b.espera_media_entrega_h - a.espera_media_entrega_h);
+export const topMotoristas = r.por_motorista.slice(0, 8);
+export const absorvidaGestao = t.multas_absorvidas_valor - t.multas_nao_indicadas_valor;
+
+## A pergunta
+
+Numa transportadora, o faturamento aparece no fim do mês. O que escapa fica espalhado pela operação: o caminhão que volta vazio, a carreta parada horas na porta do cliente, a multa que ninguém indicou a tempo. Cada um parece pequeno. Somados, pesam na margem.
+
+Este experimento junta esses três vazamentos num só painel e transforma cada um em reais, que é a pergunta que a diretoria faz.
+
+<StatGrid
+  items={[
+    { value: pct(t.pct_km_vazio), label: 'dos km rodados sem carga' },
+    { value: reaisCurto(t.custo_km_vazio), label: 'custo dos km vazios em 6 meses' },
+    { value: numero(t.horas_espera), label: 'horas paradas em carga e descarga' },
+    { value: pct(t.pct_multas_absorvidas), label: 'do valor das multas pago pela empresa' },
+  ]}
+/>
+
+## Os dados
+
+Nada aqui é de empresa real. Um script gera seis meses de operação (maio a outubro de 2026) a partir de premissas que eu defini, com semente fixa, então qualquer pessoa chega aos mesmos números:
+
+- **{t.veiculos} veículos**: 8 carretas, 8 trucks e 4 tocos, identificados como CM-01 a CM-20, sem placa.
+- **{t.motoristas} motoristas**, um titular por veículo e quatro folguistas, identificados só por código.
+- **{t.clientes} clientes** (A a H) em cinco regiões, cada um com distância, tempo médio de espera e chance de haver carga de volta.
+- **{numero(t.viagens)} viagens** e **{t.multas} multas**.
+
+| Premissa | Valor usado |
+|---|---|
+| Diesel | {reais2(r.premissas.preco_diesel)} por litro |
+| Consumo | 2,3 km/l (carreta), 3,2 km/l (truck), 4,0 km/l (toco) |
+| Custo do veículo parado | custo fixo diário dividido por 11 horas úteis |
+| Estadia | {r.premissas.estadia_horas_livres} horas livres e {reais2(r.premissas.estadia_rs_t_h)} por tonelada/hora depois disso (Lei 11.442/2007, valor original) |
+| Multas | valores do Código de Trânsito por gravidade |
+
+Os arquivos estão abertos: [viagens.csv](/dados/logistica/viagens.csv), [multas.csv](/dados/logistica/multas.csv), [frota.csv](/dados/logistica/frota.csv) e [clientes.csv](/dados/logistica/clientes.csv), separados por ponto e vírgula.
+
+## 1. Volta vazia
+
+Um caminhão que entrega e volta sem carga gasta diesel, pneu e motorista para não faturar nada. Na frota fictícia, **{pct(t.pct_km_vazio)} dos quilômetros** foram rodados assim, ao custo de **{reais(t.custo_km_vazio)}** no semestre.
+
+O problema não está espalhado. Ele se concentra nos clientes mais distantes, onde quase não há carga de retorno:
+
+<BarChart
+  title="Viagens que voltaram vazias, por cliente"
+  caption="Em destaque, os clientes em que mais de 60% das viagens voltam sem carga."
+  columns={['Cliente', 'Voltas vazias', 'Custo dos km vazios']}
+  items={r.por_cliente.map((c) => ({
+    label: c.cliente,
+    value: c.pct_retorno_vazio,
+    display: pct(c.pct_retorno_vazio),
+    highlight: c.pct_retorno_vazio > 60,
+    detail: reais(c.custo_km_vazio),
+  }))}
+/>
+
+A rota não explica tudo. Comparando veículos do mesmo tipo, que atendem os mesmos clientes, {veiculosPiores.join(' e ')} rodam vazios bem mais que os colegas. Aqui a pergunta é de programação, não de rota:
+
+<BarChart
+  title="Km rodados sem carga, por veículo"
+  caption={`Em destaque, os veículos mais de 5 pontos acima da média do seu tipo. A linha tracejada é a média da frota (${pct(mediaFrota)}).`}
+  columns={['Veículo', 'Km vazio', 'Custo dos km vazios']}
+  reference={{ value: mediaFrota, label: `Média da frota: ${pct(mediaFrota)}` }}
+  items={r.por_veiculo.map((v) => ({
+    label: `${v.veiculo} · ${v.tipo}`,
+    value: v.pct_km_vazio,
+    display: pct(v.pct_km_vazio),
+    highlight: veiculosPiores.includes(v.veiculo),
+    detail: reais(v.custo_km_vazio),
+  }))}
+/>
+
+## 2. Tempo parado
+
+Foram **{numero(t.horas_espera)} horas** de caminhão parado esperando carga ou descarga, um custo de **{reais(t.custo_espera)}** em veículo e motorista sem rodar. Em **{t.viagens_acima_5h} viagens** a espera na entrega passou das 5 horas livres da lei.
+
+<BarChart
+  title="Espera média na entrega, por cliente"
+  caption="A linha tracejada marca as 5 horas livres. Acima dela, a transportadora pode cobrar estadia."
+  columns={['Cliente', 'Espera média', 'Viagens acima de 5 h']}
+  reference={{ value: 5, label: '5 horas livres (Lei 11.442/2007)' }}
+  items={clientesEspera.map((c) => ({
+    label: c.cliente,
+    value: c.espera_media_entrega_h,
+    display: horas(c.espera_media_entrega_h),
+    highlight: c.espera_media_entrega_h > 5,
+    detail: `${c.viagens_acima_5h} viagens`,
+  }))}
+/>
+
+Dois achados aqui. O primeiro: da estadia devida pela lei, só **{reais(t.estadia_faturada)}** de **{reais(t.estadia_devida)}** foram cobrados. O segundo, mais importante: mesmo cobrando tudo, a estadia da lei cobre uma fração pequena do custo real da espera. Quem resolve isso é o contrato, com janela de agendamento e estadia negociada, e o painel mostra com quais clientes vale abrir essa conversa.
+
+## 3. Multas
+
+Foram **{t.multas} multas**, somando **{reais(t.multas_valor)}**. A empresa pagou **{pct(t.pct_multas_absorvidas)}** desse valor, e uma parte disso tem uma causa simples de corrigir: em **{t.multas_nao_indicadas} multas** ({reais(t.multas_nao_indicadas_valor)}), o motorista não foi indicado no prazo, então a conta ficou com a empresa. Na vida real ainda viria a multa por não indicação do condutor, que este exemplo não calcula.
+
+<BarChart
+  title="Valor das multas por motorista (os 8 maiores)"
+  caption={`Em destaque, os quatro motoristas que somam ${pct(t.top4_motoristas_pct_valor)} do valor de todas as multas.`}
+  columns={['Motorista', 'Valor', 'Multas (gravíssimas)']}
+  items={topMotoristas.map((m, i) => ({
+    label: m.motorista,
+    value: m.valor,
+    display: reais(m.valor),
+    highlight: i < 4,
+    detail: `${m.multas} (${m.gravissimas})`,
+  }))}
+/>
+
+O painel não decide se a multa deve ou não ser repassada ao motorista. Isso depende do contrato e das regras de desconto para empregados. Ele mostra onde está a concentração, para que o assunto vire treinamento e acompanhamento, e não só desconto.
+
+## O que eu recomendaria
+
+| Ação | Por quê | Impacto nos dados fictícios |
+|---|---|---|
+| Buscar carga de retorno para os clientes C, F e G e revisar a programação de {veiculosPiores.join(' e ')} | É onde se concentram as voltas vazias | Cada 5 pontos a menos de km vazio valem cerca de {reais(r.cenarios.reduzir_km_vazio_5pp)} por semestre |
+| Cobrar a estadia devida e negociar janela de agendamento com os clientes C e F | São os dois com espera média acima de 5 horas | {reais(t.estadia_nao_cobrada)} de estadia não cobrada, e um custo de espera bem maior que isso |
+| Rotina para indicar o condutor no prazo e acompanhamento dos 4 motoristas com mais multas | Metade do valor das multas fica com a empresa | {reais(t.multas_nao_indicadas_valor)} pagos só por falta de indicação |
+
+## Como foi feito
+
+Eu defini as perguntas, as premissas e os indicadores, e onde cada "achado" deveria aparecer nos dados para testar se o painel o revela. A IA (Claude Code) escreveu o gerador e os componentes a partir dessa especificação, e eu conferi os totais contra os arquivos CSV.
+
+Para gerar tudo de novo:
+
+```bash
+npm run dados:logistica   # dados, indicadores e base do dashboard
+npm run pdf:logistica     # PDF da apresentação (com o npm run dev rodando)
+```
+
+## Dashboard
+
+A mesma análise num relatório interativo de uma tela, no formato que uma diretoria abre na reunião: o custo oculto no topo, seis painéis embaixo e uma frase em cada um dizendo o que o gráfico mostra. Os filtros de mês, tipo de veículo e cliente valem para tudo, e um clique em qualquer barra, célula, caminhão ou motorista filtra o resto.
+
+<p class="cta">
+  <a class="button button--primary" href="/laboratorio/logistica-frota/dashboard/">Abrir o dashboard</a>
+</p>
+
+## Download
+
+A versão em slides, para levar numa entrevista ou mandar por e-mail: sete páginas com o resumo, os três vazamentos, as recomendações e o método.
+
+<p class="cta">
+  <a class="button button--primary" href="/apresentacoes/frota-sob-a-lupa.pdf" download>Baixar a apresentação (PDF, 490 KB)</a>
+  <a class="button button--ghost" href="/laboratorio/logistica-frota/apresentacao/">Ver os slides no navegador</a>
+</p>

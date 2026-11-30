@@ -1,0 +1,48 @@
+---
+title: 'Construindo o Argos #2: por que Argos'
+description: 'O gigante de cem olhos que nunca dormia, e o deus que conseguiu fazê-lo dormir. Cada parte do mito tem um paralelo na forma como o painel funciona.'
+date: 2026-11-12
+pillar: 'engenharia-de-dados'
+series: 'Construindo o Argos'
+tags: ['Data lake', 'Monitoramento', 'Integração de sistemas']
+relatedCase: 'argos'
+status: 'publicado'
+---
+
+Na mitologia grega, **Argos Panoptes**, "aquele que tudo vê", era um gigante coberto de olhos. A deusa Hera o escolheu como vigia justamente por isso: enquanto alguns olhos dormiam, os outros continuavam abertos. Nada passava despercebido.
+
+O mito termina com uma lição. Hermes conseguiu fazer **todos** os olhos de Argos dormirem ao mesmo tempo, com música e histórias, e só assim o venceu. Em homenagem ao vigia, Hera colocou os olhos dele na cauda do pavão, onde seguem à vista de todos.
+
+Quando cheguei à empresa, eram muitos sistemas de gestão que não conversavam entre si, e ninguém enxergava o todo. O nome veio daí. Mas, com o tempo, percebi que ele cabia melhor do que eu imaginava.
+
+## Cada parte do mito, uma parte do sistema
+
+| No mito | No Argos |
+|---|---|
+| **Muitos olhos** | Muitas fontes: sistema de gestão, CRM, PDV, contas a pagar e folha. Cada sistema é um olho sobre uma parte da empresa. |
+| **Os olhos se revezam; nunca dormem todos juntos** | As cargas se revezam: indicadores de hora em hora, rede credenciada todo dia de manhã, fechamento do mês nos primeiros dez dias e o CRM em carga incremental, com uma carga completa a cada 24 horas. |
+| **Ver tudo de um lugar só** | Um único painel no lugar de vários sistemas e planilhas. |
+| **Hermes faz todos os olhos dormirem** | O maior risco é o mesmo: parar de enxergar sem perceber. |
+| **Os olhos na cauda do pavão** | O que o Argos vê vira exibição: indicadores na TV das clínicas, relatório executivo, DRE e planejamento. |
+
+## O lado Hermes
+
+O paralelo com o fim do mito não é exagero. Um olho que fecha não avisa que fechou.
+
+Ao longo do projeto, vi isso acontecer de formas diferentes:
+
+- uma carga que estoura o **limite de chamadas simultâneas** do sistema de origem e fica em erro, enquanto o painel continua mostrando o último número que tinha;
+- uma **chave de consulta que deixa de existir** no sistema de origem, e junto com ela param outras informações que dependiam dela;
+- uma **regra de filtro** que parecia óbvia (ignorar empresas inativas) e deixava de fora valores que ainda eram cobrados;
+- uma carga mensal que levava **o dobro do tempo** porque a data final da extração invadia o mês seguinte e duplicava as chamadas.
+
+Nenhum desses casos gritou. Todos foram descobertos porque alguém conferiu um número contra outro.
+
+## O que aprendi nesta parte
+
+- **Um vigia precisa ser vigiado.** Toda carga precisa deixar registrados o status, a quantidade de linhas e a duração, e alguém precisa olhar.
+- **Revezamento é arquitetura.** Separar o que precisa ser de hora em hora do que pode ser mensal é o que permite ter muitos olhos sem cansar o sistema de origem.
+- **Dar nome ajuda a explicar.** "O Argos está vendo isso" é mais fácil de entender para quem não é de dados do que "o pipeline processou a carga".
+- **O nome é um compromisso:** ver tudo, de forma contínua, e mostrar o que vê.
+
+No próximo artigo: o corpo do Argos, peça por peça.

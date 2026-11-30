@@ -1,0 +1,23 @@
+---
+title: 'RAG por área'
+question: 'Uma base de conhecimento por área responde melhor que uma base única para a empresa toda?'
+summary: 'Demonstração com documentos fictícios de três áreas, comparando respostas de uma base única com bases separadas.'
+pillar: 'ia-estruturada'
+stage: 'planejado'
+stack: ['Python', 'Embeddings', 'Claude']
+order: 3
+---
+
+## A pergunta
+
+Quando uma empresa coloca todos os documentos numa base só, a IA mistura contextos: a regra do financeiro aparece na resposta do comercial. A hipótese é que bases separadas por área, com o mesmo modelo, respondem com mais precisão.
+
+## Como vou testar
+
+- Documentos fictícios de três áreas, por exemplo financeiro, comercial e RH.
+- Um conjunto fixo de perguntas, com a resposta certa conhecida.
+- As mesmas perguntas feitas a uma base única e às bases separadas.
+
+## O que observar
+
+Quantas respostas saíram certas, quantas misturaram áreas e quanto custou cada abordagem.

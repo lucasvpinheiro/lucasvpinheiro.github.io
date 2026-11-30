@@ -1,0 +1,528 @@
+{
+  "periodo": {
+    "inicio": "2026-05-01",
+    "fim": "2026-10-31",
+    "meses": 6
+  },
+  "premissas": {
+    "preco_diesel": 6.1,
+    "estadia_horas_livres": 5,
+    "estadia_rs_t_h": 1.38,
+    "tipos": {
+      "Carreta": {
+        "capacidade": 30,
+        "kmPorLitro": 2.3,
+        "manutencaoKm": 1.05,
+        "custoFixoDia": 1100,
+        "tarifaKm": 7.8
+      },
+      "Truck": {
+        "capacidade": 14,
+        "kmPorLitro": 3.2,
+        "manutencaoKm": 0.75,
+        "custoFixoDia": 650,
+        "tarifaKm": 5.6
+      },
+      "Toco": {
+        "capacidade": 8,
+        "kmPorLitro": 4,
+        "manutencaoKm": 0.6,
+        "custoFixoDia": 480,
+        "tarifaKm": 4.4
+      }
+    }
+  },
+  "totais": {
+    "veiculos": 20,
+    "motoristas": 24,
+    "clientes": 8,
+    "viagens": 1516,
+    "km_total": 683691,
+    "km_vazio": 207952,
+    "pct_km_vazio": 30.4,
+    "custo_km_vazio": 667473,
+    "receita_frete": 2832151,
+    "horas_espera": 6921,
+    "custo_espera": 515597,
+    "viagens_acima_5h": 311,
+    "estadia_devida": 31684,
+    "estadia_faturada": 5046,
+    "estadia_nao_cobrada": 26637,
+    "multas": 154,
+    "multas_valor": 29990.2,
+    "multas_absorvidas_valor": 15402.76,
+    "pct_multas_absorvidas": 51.4,
+    "multas_nao_indicadas": 44,
+    "multas_nao_indicadas_valor": 8824.89,
+    "motoristas_com_multa": 24,
+    "top4_motoristas_pct_valor": 41.4
+  },
+  "cenarios": {
+    "reduzir_km_vazio_5pp": 109724
+  },
+  "por_cliente": [
+    {
+      "cliente": "Cliente A",
+      "segmento": "Indústria",
+      "viagens": 233,
+      "pct_retorno_vazio": 30.9,
+      "pct_km_vazio": 15.4,
+      "custo_km_vazio": 15805,
+      "espera_media_entrega_h": 1.6,
+      "espera_media_coleta_h": 1.2,
+      "viagens_acima_5h": 0,
+      "custo_espera": 35949,
+      "estadia_devida": 0,
+      "estadia_faturada": 0
+    },
+    {
+      "cliente": "Cliente B",
+      "segmento": "Varejo",
+      "viagens": 217,
+      "pct_retorno_vazio": 47.5,
+      "pct_km_vazio": 23.7,
+      "custo_km_vazio": 41692,
+      "espera_media_entrega_h": 3.3,
+      "espera_media_coleta_h": 1,
+      "viagens_acima_5h": 31,
+      "custo_espera": 53334,
+      "estadia_devida": 1338,
+      "estadia_faturada": 98
+    },
+    {
+      "cliente": "Cliente C",
+      "segmento": "Agronegócio",
+      "viagens": 158,
+      "pct_retorno_vazio": 86.1,
+      "pct_km_vazio": 43.1,
+      "custo_km_vazio": 207017,
+      "espera_media_entrega_h": 7.4,
+      "espera_media_coleta_h": 1.6,
+      "viagens_acima_5h": 117,
+      "custo_espera": 131550,
+      "estadia_devida": 15662,
+      "estadia_faturada": 2106
+    },
+    {
+      "cliente": "Cliente D",
+      "segmento": "Indústria",
+      "viagens": 193,
+      "pct_retorno_vazio": 48.7,
+      "pct_km_vazio": 24.5,
+      "custo_km_vazio": 79353,
+      "espera_media_entrega_h": 2.3,
+      "espera_media_coleta_h": 1,
+      "viagens_acima_5h": 9,
+      "custo_espera": 49059,
+      "estadia_devida": 472,
+      "estadia_faturada": 28
+    },
+    {
+      "cliente": "Cliente E",
+      "segmento": "Varejo",
+      "viagens": 183,
+      "pct_retorno_vazio": 30.1,
+      "pct_km_vazio": 14.9,
+      "custo_km_vazio": 7569,
+      "espera_media_entrega_h": 1.9,
+      "espera_media_coleta_h": 0.8,
+      "viagens_acima_5h": 1,
+      "custo_espera": 23922,
+      "estadia_devida": 8,
+      "estadia_faturada": 0
+    },
+    {
+      "cliente": "Cliente F",
+      "segmento": "Atacado",
+      "viagens": 180,
+      "pct_retorno_vazio": 69.4,
+      "pct_km_vazio": 34.8,
+      "custo_km_vazio": 128067,
+      "espera_media_entrega_h": 6.6,
+      "espera_media_coleta_h": 1.2,
+      "viagens_acima_5h": 115,
+      "custo_espera": 112550,
+      "estadia_devida": 11515,
+      "estadia_faturada": 1745
+    },
+    {
+      "cliente": "Cliente G",
+      "segmento": "Agronegócio",
+      "viagens": 133,
+      "pct_retorno_vazio": 78.2,
+      "pct_km_vazio": 39.2,
+      "custo_km_vazio": 141274,
+      "espera_media_entrega_h": 3.7,
+      "espera_media_coleta_h": 1.7,
+      "viagens_acima_5h": 29,
+      "custo_espera": 65769,
+      "estadia_devida": 2498,
+      "estadia_faturada": 1051
+    },
+    {
+      "cliente": "Cliente H",
+      "segmento": "Indústria",
+      "viagens": 219,
+      "pct_retorno_vazio": 36.1,
+      "pct_km_vazio": 18.2,
+      "custo_km_vazio": 46696,
+      "espera_media_entrega_h": 2.1,
+      "espera_media_coleta_h": 1,
+      "viagens_acima_5h": 9,
+      "custo_espera": 43463,
+      "estadia_devida": 190,
+      "estadia_faturada": 18
+    }
+  ],
+  "por_veiculo": [
+    {
+      "veiculo": "CM-01",
+      "tipo": "Carreta",
+      "viagens": 64,
+      "km_total": 40629,
+      "pct_km_vazio": 29.1,
+      "custo_km_vazio": 43771
+    },
+    {
+      "veiculo": "CM-02",
+      "tipo": "Carreta",
+      "viagens": 58,
+      "km_total": 39248,
+      "pct_km_vazio": 39.3,
+      "custo_km_vazio": 57121
+    },
+    {
+      "veiculo": "CM-03",
+      "tipo": "Carreta",
+      "viagens": 62,
+      "km_total": 41904,
+      "pct_km_vazio": 38.8,
+      "custo_km_vazio": 60260
+    },
+    {
+      "veiculo": "CM-04",
+      "tipo": "Carreta",
+      "viagens": 68,
+      "km_total": 42378,
+      "pct_km_vazio": 34.4,
+      "custo_km_vazio": 54026
+    },
+    {
+      "veiculo": "CM-05",
+      "tipo": "Carreta",
+      "viagens": 62,
+      "km_total": 41289,
+      "pct_km_vazio": 38.7,
+      "custo_km_vazio": 59090
+    },
+    {
+      "veiculo": "CM-06",
+      "tipo": "Carreta",
+      "viagens": 63,
+      "km_total": 39812,
+      "pct_km_vazio": 29.9,
+      "custo_km_vazio": 44034
+    },
+    {
+      "veiculo": "CM-07",
+      "tipo": "Carreta",
+      "viagens": 62,
+      "km_total": 42331,
+      "pct_km_vazio": 46.2,
+      "custo_km_vazio": 72381
+    },
+    {
+      "veiculo": "CM-08",
+      "tipo": "Carreta",
+      "viagens": 65,
+      "km_total": 40063,
+      "pct_km_vazio": 33.6,
+      "custo_km_vazio": 49831
+    },
+    {
+      "veiculo": "CM-09",
+      "tipo": "Truck",
+      "viagens": 77,
+      "km_total": 33881,
+      "pct_km_vazio": 19.5,
+      "custo_km_vazio": 17587
+    },
+    {
+      "veiculo": "CM-10",
+      "tipo": "Truck",
+      "viagens": 72,
+      "km_total": 31905,
+      "pct_km_vazio": 28.9,
+      "custo_km_vazio": 24485
+    },
+    {
+      "veiculo": "CM-11",
+      "tipo": "Truck",
+      "viagens": 76,
+      "km_total": 33858,
+      "pct_km_vazio": 20.7,
+      "custo_km_vazio": 18583
+    },
+    {
+      "veiculo": "CM-12",
+      "tipo": "Truck",
+      "viagens": 73,
+      "km_total": 32436,
+      "pct_km_vazio": 42.4,
+      "custo_km_vazio": 36534
+    },
+    {
+      "veiculo": "CM-13",
+      "tipo": "Truck",
+      "viagens": 85,
+      "km_total": 32532,
+      "pct_km_vazio": 24.4,
+      "custo_km_vazio": 21107
+    },
+    {
+      "veiculo": "CM-14",
+      "tipo": "Truck",
+      "viagens": 76,
+      "km_total": 32383,
+      "pct_km_vazio": 27,
+      "custo_km_vazio": 23213
+    },
+    {
+      "veiculo": "CM-15",
+      "tipo": "Truck",
+      "viagens": 80,
+      "km_total": 34410,
+      "pct_km_vazio": 29.5,
+      "custo_km_vazio": 27001
+    },
+    {
+      "veiculo": "CM-16",
+      "tipo": "Truck",
+      "viagens": 75,
+      "km_total": 32137,
+      "pct_km_vazio": 24.6,
+      "custo_km_vazio": 21038
+    },
+    {
+      "veiculo": "CM-17",
+      "tipo": "Toco",
+      "viagens": 99,
+      "km_total": 24557,
+      "pct_km_vazio": 16.7,
+      "custo_km_vazio": 8723
+    },
+    {
+      "veiculo": "CM-18",
+      "tipo": "Toco",
+      "viagens": 93,
+      "km_total": 20947,
+      "pct_km_vazio": 13.5,
+      "custo_km_vazio": 6014
+    },
+    {
+      "veiculo": "CM-19",
+      "tipo": "Toco",
+      "viagens": 103,
+      "km_total": 23156,
+      "pct_km_vazio": 21.5,
+      "custo_km_vazio": 10595
+    },
+    {
+      "veiculo": "CM-20",
+      "tipo": "Toco",
+      "viagens": 103,
+      "km_total": 23835,
+      "pct_km_vazio": 23.8,
+      "custo_km_vazio": 12079
+    }
+  ],
+  "por_motorista": [
+    {
+      "motorista": "M-04",
+      "multas": 21,
+      "valor": 3873.99,
+      "gravissimas": 3
+    },
+    {
+      "motorista": "M-22",
+      "multas": 19,
+      "valor": 3680.01,
+      "gravissimas": 5
+    },
+    {
+      "motorista": "M-15",
+      "multas": 15,
+      "valor": 2474.23,
+      "gravissimas": 2
+    },
+    {
+      "motorista": "M-09",
+      "multas": 16,
+      "valor": 2376.01,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-08",
+      "multas": 6,
+      "valor": 1987.97,
+      "gravissimas": 3
+    },
+    {
+      "motorista": "M-01",
+      "multas": 9,
+      "valor": 1725.17,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-23",
+      "multas": 6,
+      "valor": 1661.35,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-14",
+      "multas": 5,
+      "valor": 1531.19,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-02",
+      "multas": 4,
+      "valor": 1335.96,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-05",
+      "multas": 6,
+      "valor": 1172.65,
+      "gravissimas": 2
+    },
+    {
+      "motorista": "M-13",
+      "multas": 6,
+      "valor": 1172.65,
+      "gravissimas": 2
+    },
+    {
+      "motorista": "M-21",
+      "multas": 6,
+      "valor": 1009.34,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-07",
+      "multas": 5,
+      "valor": 944.25,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-06",
+      "multas": 5,
+      "valor": 846.01,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-17",
+      "multas": 3,
+      "valor": 618.86,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-16",
+      "multas": 4,
+      "valor": 585.71,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-20",
+      "multas": 4,
+      "valor": 585.71,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-24",
+      "multas": 3,
+      "valor": 455.55,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-10",
+      "multas": 3,
+      "valor": 455.55,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-18",
+      "multas": 2,
+      "valor": 423.63,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-03",
+      "multas": 2,
+      "valor": 423.63,
+      "gravissimas": 1
+    },
+    {
+      "motorista": "M-11",
+      "multas": 2,
+      "valor": 390.46,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-12",
+      "multas": 1,
+      "valor": 130.16,
+      "gravissimas": 0
+    },
+    {
+      "motorista": "M-19",
+      "multas": 1,
+      "valor": 130.16,
+      "gravissimas": 0
+    }
+  ],
+  "por_situacao_multa": [
+    {
+      "situacao": "Repassada ao motorista",
+      "multas": 66,
+      "valor": 12862.25
+    },
+    {
+      "situacao": "Absorvida pela empresa",
+      "multas": 78,
+      "valor": 15402.76
+    },
+    {
+      "situacao": "Em recurso",
+      "multas": 10,
+      "valor": 1725.19
+    }
+  ],
+  "por_dia_semana": [
+    {
+      "dia": "seg",
+      "espera_media_entrega_h": 3.5
+    },
+    {
+      "dia": "ter",
+      "espera_media_entrega_h": 3.1
+    },
+    {
+      "dia": "qua",
+      "espera_media_entrega_h": 3.3
+    },
+    {
+      "dia": "qui",
+      "espera_media_entrega_h": 3.2
+    },
+    {
+      "dia": "sex",
+      "espera_media_entrega_h": 3.9
+    },
+    {
+      "dia": "sáb",
+      "espera_media_entrega_h": 3.2
+    }
+  ]
+}

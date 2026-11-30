@@ -1,0 +1,1153 @@
+---
+// Dashboard do experimento "Frota sob a lupa", no formato de relatório de uma tela:
+// no computador, tudo cabe na janela, sem rolagem. No celular, os painéis empilham.
+// É a única página do site com JavaScript no cliente: filtros cruzados e animações não existem sem ele.
+import '../../../styles/global.css';
+
+const meses = ['mai', 'jun', 'jul', 'ago', 'set', 'out'];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard · Frota sob a lupa · Lucas Vicente</title>
+    <meta
+      name="description"
+      content="Relatório interativo de uma página com dados fictícios de uma frota de 20 caminhões: volta vazia, tempo parado e multas."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="rep-body">
+    <div class="rep" id="dash">
+      <!-- Barra superior: identidade + filtros -->
+      <header class="bar" data-anim>
+        <a href="/laboratorio/logistica-frota/" class="brand" aria-label="Voltar para o experimento Frota sob a lupa">
+          <span class="brand__mark" aria-hidden="true">LV</span>
+          <span class="brand__text">
+            <strong>Frota sob a lupa</strong>
+            <span><span class="live" aria-hidden="true"></span>Dados fictícios · mai–out/2026</span>
+          </span>
+        </a>
+        <div class="filters" role="toolbar" aria-label="Filtros do relatório">
+          <div class="seg" role="group" aria-label="Período" data-filter="mes">
+            <button type="button" data-value="" aria-pressed="true">Semestre</button>
+            {meses.map((m, i) => <button type="button" data-value={i} aria-pressed="false">{m}</button>)}
+          </div>
+          <div class="seg" role="group" aria-label="Tipo de veículo" data-filter="tipo">
+            <button type="button" data-value="" aria-pressed="true">Frota</button>
+            <button type="button" data-value="Carreta" aria-pressed="false">Carreta</button>
+            <button type="button" data-value="Truck" aria-pressed="false">Truck</button>
+            <button type="button" data-value="Toco" aria-pressed="false">Toco</button>
+          </div>
+          <select data-filter="cli" aria-label="Cliente">
+            <option value="">Todos os clientes</option>
+          </select>
+          <div class="chips" data-chips aria-live="polite"></div>
+          <button type="button" class="reset" data-reset hidden>Limpar</button>
+        </div>
+      </header>
+
+      <!-- Faixa de números -->
+      <section class="strip" aria-label="Indicadores">
+        <article class="hero" data-anim>
+          <span class="hero__label">Custo oculto no período</span>
+          <strong class="hero__value" data-kpi="oculto">R$ 0</strong>
+          <span class="hero__sub" data-hero-note>&nbsp;</span>
+          <div class="comp" data-chart="comp" role="img" aria-label="Composição do custo oculto"></div>
+          <ul class="comp__legend" data-chart="comp-legend"></ul>
+        </article>
+        <article class="kpi" data-anim>
+          <span class="kpi__label">Viagens</span>
+          <strong class="kpi__value" data-kpi="viagens">0</strong>
+          <span class="kpi__delta" data-delta="viagens"></span>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" data-spark="viagens"></svg>
+        </article>
+        <article class="kpi kpi--hot" data-anim>
+          <span class="kpi__label">Km sem carga</span>
+          <strong class="kpi__value" data-kpi="pctVazio">0%</strong>
+          <span class="kpi__delta" data-delta="pctVazio"></span>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" data-spark="pctVazio"></svg>
+        </article>
+        <article class="kpi kpi--hot" data-anim>
+          <span class="kpi__label">Horas paradas</span>
+          <strong class="kpi__value" data-kpi="horas">0</strong>
+          <span class="kpi__delta" data-delta="horas"></span>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" data-spark="horas"></svg>
+        </article>
+        <article class="kpi" data-anim>
+          <span class="kpi__label">Estadia não cobrada</span>
+          <strong class="kpi__value" data-kpi="estadia">R$ 0</strong>
+          <span class="kpi__delta" data-delta="estadia"></span>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" data-spark="estadia"></svg>
+        </article>
+        <article class="kpi" data-anim>
+          <span class="kpi__label">Multas</span>
+          <strong class="kpi__value" data-kpi="multas">R$ 0</strong>
+          <span class="kpi__delta" data-delta="multas"></span>
+          <svg class="spark" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true" data-spark="multas"></svg>
+        </article>
+      </section>
+
+      <!-- Painéis -->
+      <main class="board">
+        <section class="panel p-meses" data-anim aria-labelledby="t-mes">
+          <header class="panel__head">
+            <h2 id="t-mes"><span class="idx">01</span>Km carregado × vazio</h2>
+            <ul class="legend">
+              <li><span class="key key--loaded"></span>Carregado</li>
+              <li><span class="key key--empty"></span>Vazio</li>
+            </ul>
+          </header>
+          <p class="insight" data-insight="meses"></p>
+          <div class="body cols" data-chart="meses"></div>
+        </section>
+
+        <section class="panel p-cli" data-anim aria-labelledby="t-cli">
+          <header class="panel__head">
+            <h2 id="t-cli"><span class="idx">02</span>Volta vazia por cliente</h2>
+          </header>
+          <p class="insight" data-insight="clientes"></p>
+          <div class="body hbars" data-chart="clientes"></div>
+        </section>
+
+        <section class="panel p-heat" data-anim aria-labelledby="t-heat">
+          <header class="panel__head">
+            <h2 id="t-heat"><span class="idx">03</span>Espera na entrega · cliente × dia</h2>
+            <span class="legend"><span class="ramp" aria-hidden="true"></span>0–9 h <span class="flag" aria-hidden="true">!</span> &gt; 5 h</span>
+          </header>
+          <p class="insight" data-insight="heat"></p>
+          <div class="body heat" data-chart="heat"></div>
+        </section>
+
+        <section class="panel p-frota" data-anim aria-labelledby="t-frota">
+          <header class="panel__head">
+            <h2 id="t-frota"><span class="idx">04</span>Frota · km sem carga</h2>
+            <span class="legend"><span class="tick" aria-hidden="true"></span>média do tipo</span>
+          </header>
+          <p class="insight" data-insight="frota"></p>
+          <div class="body fleet" data-chart="frota"></div>
+        </section>
+
+        <section class="panel p-mult" data-anim aria-labelledby="t-mult">
+          <header class="panel__head">
+            <h2 id="t-mult"><span class="idx">05</span>Multas por motorista</h2>
+            <ul class="legend">
+              <li><span class="key key--loaded"></span>Repassada</li>
+              <li><span class="key key--empty"></span>Absorvida</li>
+              <li><span class="key key--neutral"></span>Recurso</li>
+            </ul>
+          </header>
+          <p class="insight" data-insight="multas"></p>
+          <div class="body hbars hbars--stack" data-chart="motoristas"></div>
+        </section>
+
+        <section class="panel p-scatter" data-anim aria-labelledby="t-scatter">
+          <header class="panel__head">
+            <h2 id="t-scatter"><span class="idx">06</span>Cada viagem · distância × espera</h2>
+            <ul class="legend">
+              <li><span class="key key--dot key--loaded"></span>Volta carregado</li>
+              <li><span class="key key--dot key--empty"></span>Volta vazio</li>
+            </ul>
+          </header>
+          <p class="insight" data-insight="scatter"></p>
+          <div class="body plot">
+            <svg class="scatter" role="img" aria-labelledby="t-scatter" data-chart="scatter">
+              <title>Dispersão das viagens por distância e espera na entrega</title>
+            </svg>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>Dados gerados por script, sem relação com empresa real.</span>
+        <a href="/laboratorio/logistica-frota/">Premissas, tabelas e CSV →</a>
+      </footer>
+      <div class="tip" data-tip-box role="status" hidden></div>
+    </div>
+
+    <script>
+      import { iniciarDashboard } from '../../../scripts/dashboard-logistica';
+      iniciarDashboard(document.getElementById('dash')!);
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .rep-body {
+    margin: 0;
+    background: var(--dash-bg);
+  }
+  .rep {
+    --gap: 12px;
+    --pad: 14px;
+    position: relative;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: var(--gap);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    color: var(--dash-text);
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(50rem 26rem at 18% -6%, color-mix(in oklab, var(--dash-empty) 20%, transparent), transparent 70%),
+      radial-gradient(60rem 32rem at 95% 0%, color-mix(in oklab, var(--dash-loaded) 22%, transparent), transparent 70%),
+      var(--dash-bg);
+  }
+  /* Grade de pontos no fundo, bem discreta. */
+  .rep::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(color-mix(in oklab, var(--dash-text) 7%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 70%);
+  }
+  .rep > * {
+    position: relative;
+  }
+  .rep a {
+    color: var(--brand-blue-light);
+  }
+  /* :where() mantém a especificidade baixa, para os tamanhos de fonte de cada gráfico valerem. */
+  :where(.rep) button,
+  :where(.rep) select {
+    font: inherit;
+  }
+  .rep button:focus-visible,
+  .rep select:focus-visible,
+  .rep a:focus-visible {
+    outline: 2px solid var(--brand-blue-light);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Barra superior ---------- */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--dash-text) !important;
+    text-decoration: none !important;
+    margin-right: auto;
+  }
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(140deg, var(--brand-blue-light), var(--brand-blue-dark));
+    color: var(--brand-white);
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: var(--glow-accent);
+  }
+  .brand__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .brand__text strong {
+    font-size: 18px;
+    letter-spacing: var(--tracking-title);
+  }
+  .brand__text > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--dash-muted);
+  }
+  .live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dash-wait);
+    animation: live 2.4s ease-out infinite;
+  }
+  @keyframes live {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--dash-wait) 70%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 9px transparent;
+    }
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .seg {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--dash-panel);
+    border: 1px solid var(--dash-border);
+    border-radius: var(--radius-pill);
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .seg button {
+    padding: 4px 11px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--dash-muted);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .seg button:hover {
+    color: var(--dash-text);
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--dash-loaded);
+    color: var(--brand-white);
+    box-shadow: var(--glow-accent);
+  }
+  .filters select {
+    padding: 5px 12px;
+    font-size: 13px;
+    background: var(--dash-panel);
+    color: var(--dash-text);
+    border: 1px solid var(--dash-border);
+    border-radius: var(--radius-pill);
+  }
+  .chips {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--dash-empty) 30%, var(--dash-panel));
+    color: var(--dash-text);
+    font-size: 13px;
+    cursor: pointer;
+    animation: pop 300ms var(--ease-out);
+  }
+  .reset {
+    padding: 4px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--brand-blue-light);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.7);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Faixa de números ---------- */
+  .strip {
+    display: grid;
+    grid-template-columns: 2.8fr repeat(5, 1fr);
+    gap: var(--gap);
+  }
+  .hero,
+  .kpi,
+  .panel {
+    background: color-mix(in oklab, var(--dash-panel) 92%, transparent);
+    border: 1px solid var(--dash-border);
+    border-radius: 14px;
+    min-width: 0;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--pad) 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-6);
+    align-items: start;
+    background:
+      radial-gradient(28rem 12rem at 0% 0%, color-mix(in oklab, var(--dash-empty) 26%, transparent), transparent 70%),
+      color-mix(in oklab, var(--dash-panel) 92%, transparent);
+    border-color: color-mix(in oklab, var(--dash-empty) 40%, var(--dash-border));
+  }
+  .hero__label {
+    grid-column: 1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dash-muted);
+  }
+  .hero__value {
+    grid-column: 1;
+    font-size: clamp(2.4rem, 3.6vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: linear-gradient(100deg, var(--dash-text) 20%, var(--dash-empty) 60%, var(--dash-fee));
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 6s ease-in-out infinite alternate;
+  }
+  @keyframes sheen {
+    to {
+      background-position: 100% 0;
+    }
+  }
+  .hero__sub {
+    grid-column: 1;
+    font-size: 12px;
+    color: var(--dash-muted);
+  }
+  .comp {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    display: flex;
+    gap: 2px;
+    height: 10px;
+  }
+  .comp i {
+    min-width: 2px;
+    transition: flex-grow 800ms var(--ease-out);
+    cursor: default;
+  }
+  .comp i:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  .comp i:last-child {
+    border-radius: 0 6px 6px 0;
+  }
+  .comp__legend {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px 14px;
+    font-size: 12px;
+    color: var(--dash-muted);
+  }
+  .comp__legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .comp__legend b {
+    margin-left: auto;
+    color: var(--dash-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad) var(--pad) 0;
+  }
+  .kpi--hot::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--dash-empty), transparent);
+  }
+  .kpi__label {
+    font-size: 12px;
+    color: var(--dash-muted);
+  }
+  .kpi__value {
+    font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+    letter-spacing: var(--tracking-title);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .kpi__delta {
+    font-size: 11px;
+    min-height: 1.3em;
+    color: var(--dash-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi__delta[data-dir]::before {
+    display: inline-block;
+    margin-right: 3px;
+  }
+  .kpi__delta[data-dir='up']::before {
+    content: '▲';
+  }
+  .kpi__delta[data-dir='down']::before {
+    content: '▼';
+  }
+  .kpi__delta[data-tone='bad'] {
+    color: var(--dash-critical);
+  }
+  .kpi__delta[data-tone='good'] {
+    color: var(--dash-wait);
+  }
+  .spark {
+    display: block;
+    width: calc(100% + 2 * var(--pad));
+    margin: auto calc(-1 * var(--pad)) 0;
+    height: 34px;
+  }
+  .spark .area {
+    fill: color-mix(in oklab, var(--dash-loaded) 24%, transparent);
+  }
+  .spark .line {
+    fill: none;
+    stroke: var(--dash-loaded);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    animation: draw 1s var(--ease-out) forwards;
+  }
+  .kpi--hot .spark .area {
+    fill: color-mix(in oklab, var(--dash-empty) 24%, transparent);
+  }
+  .kpi--hot .spark .line {
+    stroke: var(--dash-empty);
+  }
+  .spark .sel {
+    stroke: var(--dash-text);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 2 2;
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---------- Painéis ---------- */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--gap);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    padding: var(--pad);
+    min-height: 0;
+  }
+  .p-meses {
+    grid-column: span 4;
+  }
+  .p-cli {
+    grid-column: span 3;
+  }
+  .p-heat {
+    grid-column: span 5;
+  }
+  .p-frota {
+    grid-column: span 5;
+  }
+  .p-mult {
+    grid-column: span 3;
+  }
+  .p-scatter {
+    grid-column: span 4;
+  }
+  .panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    flex-wrap: wrap;
+  }
+  .panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    letter-spacing: 0;
+    color: var(--dash-text);
+  }
+  .idx {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dash-muted);
+    padding: 1px 6px;
+    border: 1px solid var(--dash-border);
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    color: var(--dash-muted);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .key {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .key--dot {
+    border-radius: 50%;
+  }
+  .key--loaded {
+    background: var(--dash-loaded);
+  }
+  .key--empty {
+    background: var(--dash-empty);
+  }
+  .key--neutral {
+    background: var(--dash-neutral);
+  }
+  .ramp {
+    display: inline-block;
+    width: 36px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--dash-heat-lo), var(--dash-heat-hi));
+  }
+  .tick {
+    display: inline-block;
+    width: 2px;
+    height: 10px;
+    background: var(--dash-text);
+  }
+  .flag {
+    display: inline-grid;
+    place-items: center;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--dash-critical);
+    color: var(--dash-bg);
+    font-size: 9px;
+    font-weight: 800;
+  }
+  /* Frase de leitura do painel: o que o gráfico diz, recalculada a cada filtro. */
+  .insight {
+    margin: 6px 0 10px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--dash-muted);
+    min-height: 1.35em;
+  }
+  .insight b {
+    color: var(--dash-text);
+  }
+  .insight em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--dash-empty);
+  }
+  .insight[data-swap] {
+    animation: swap 400ms var(--ease-out);
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Colunas por mês */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    align-items: end;
+    min-height: 190px;
+    padding-bottom: 20px;
+    background:
+      linear-gradient(var(--dash-grid), var(--dash-grid)) bottom 20px left 0 / 100% 1px no-repeat,
+      repeating-linear-gradient(to top, transparent 0 calc(25% - 6px), var(--dash-grid) calc(25% - 6px) calc(25% - 5px));
+  }
+  .col {
+    all: unset;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 300ms var(--ease-out);
+  }
+  .col[data-dim='true'] {
+    opacity: 0.3;
+  }
+  .col__pct {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .col__stack {
+    width: min(100%, 3.4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: height 800ms var(--ease-out);
+  }
+  .col__seg {
+    min-height: 0;
+    transition: flex-grow 800ms var(--ease-out);
+  }
+  .col__seg--empty {
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--dash-empty) 80%, var(--dash-text)), var(--dash-empty));
+    border-radius: 4px 4px 0 0;
+  }
+  .col__seg--loaded {
+    background: var(--dash-loaded);
+  }
+  .col__label {
+    position: absolute;
+    bottom: -20px;
+    font-size: 12px;
+    color: var(--dash-muted);
+  }
+  .col:hover .col__stack,
+  .col:focus-visible .col__stack {
+    filter: brightness(1.2);
+  }
+
+  /* Barras horizontais */
+  .hbars {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hbar {
+    all: unset;
+    flex: 1;
+    max-height: 34px;
+    display: grid;
+    grid-template-columns: 4.4rem 1fr 3.2rem;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    padding: 0 6px;
+    margin-inline: -6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+      background 200ms ease-out,
+      opacity 300ms var(--ease-out);
+  }
+  .hbar:hover,
+  .hbar:focus-visible {
+    background: var(--dash-panel-2);
+  }
+  .hbar[data-dim='true'] {
+    opacity: 0.3;
+  }
+  .hbar__name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--dash-text);
+  }
+  .hbar__name .flag {
+    width: 12px;
+    height: 12px;
+  }
+  .hbar__track {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+    background: color-mix(in oklab, var(--dash-text) 5%, transparent);
+    border-radius: 0 4px 4px 0;
+  }
+  .hbar__fill {
+    height: 100%;
+    width: 0;
+    transition: width 800ms var(--ease-out);
+  }
+  .hbar__fill:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+  .hbar__val {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .hbars--stack .hbar {
+    grid-template-columns: 2.6rem 1fr 4.2rem;
+  }
+
+  /* Mapa de calor */
+  .heat {
+    display: grid;
+    grid-template-columns: 3rem repeat(6, 1fr);
+    grid-template-rows: auto repeat(8, minmax(22px, 1fr));
+    gap: 3px;
+    font-size: 12px;
+  }
+  .heat__h {
+    text-align: center;
+    color: var(--dash-muted);
+  }
+  .heat__row {
+    display: flex;
+    align-items: center;
+    color: var(--dash-muted);
+  }
+  .cell {
+    all: unset;
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background-color 700ms var(--ease-out),
+      color 700ms var(--ease-out),
+      opacity 300ms var(--ease-out),
+      transform 150ms ease-out;
+  }
+  .cell:hover,
+  .cell:focus-visible {
+    transform: scale(1.1);
+    z-index: 1;
+    box-shadow: 0 0 0 2px var(--dash-text);
+  }
+  .cell[data-hot='true'] {
+    box-shadow: inset 0 0 0 2px var(--dash-critical);
+  }
+  .cell[data-hot='true']::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dash-critical);
+    animation: pop 300ms var(--ease-out);
+  }
+
+  /* Frota */
+  .fleet {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-auto-rows: minmax(36px, 1fr);
+    gap: 6px;
+  }
+  .truck {
+    all: unset;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: var(--dash-panel-2);
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    transition:
+      border-color 200ms ease-out,
+      opacity 300ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      background 300ms ease-out;
+  }
+  .truck:hover,
+  .truck:focus-visible {
+    border-color: var(--dash-loaded);
+    transform: translateY(-2px);
+  }
+  .truck[data-dim='true'] {
+    opacity: 0.25;
+  }
+  .truck[data-sel='true'] {
+    border-color: var(--dash-text);
+  }
+  .truck[data-hot='true'] {
+    background: color-mix(in oklab, var(--dash-critical) 18%, var(--dash-panel-2));
+    border-color: color-mix(in oklab, var(--dash-critical) 55%, transparent);
+  }
+  .truck__top {
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--dash-muted);
+  }
+  .truck__top b {
+    color: var(--dash-text);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .truck__val {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .meter {
+    position: relative;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--dash-bg);
+  }
+  .meter__fill {
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--dash-empty);
+    transition: width 900ms var(--ease-out);
+  }
+  .meter__avg {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 2px;
+    background: var(--dash-text);
+    transition: left 900ms var(--ease-out);
+  }
+
+  /* Dispersão */
+  .plot {
+    position: relative;
+    min-height: 190px;
+  }
+  .scatter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .scatter .grid-line {
+    stroke: var(--dash-grid);
+  }
+  .scatter text {
+    fill: var(--dash-muted);
+    font-size: 11px;
+  }
+  .scatter .limit {
+    stroke: var(--dash-text);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
+  }
+  .scatter .limit-label {
+    fill: var(--dash-text);
+    font-weight: 600;
+  }
+  .scatter .zone {
+    fill: color-mix(in oklab, var(--dash-critical) 9%, transparent);
+  }
+  .scatter .dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  .scatter .dot--loaded {
+    fill: var(--dash-loaded);
+  }
+  .scatter .dot--empty {
+    fill: var(--dash-empty);
+  }
+  .scatter .dot[data-off='true'] {
+    opacity: 0.05;
+    transform: scale(0.4);
+  }
+  .scatter .focus-ring {
+    fill: none;
+    stroke: var(--dash-text);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  /* Tooltip */
+  .tip {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    min-width: 9rem;
+    max-width: 16rem;
+    padding: 10px 12px;
+    background: color-mix(in oklab, var(--dash-bg) 86%, transparent);
+    backdrop-filter: var(--material-blur);
+    -webkit-backdrop-filter: var(--material-blur);
+    border: 1px solid var(--dash-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-float);
+    font-size: 12px;
+    color: var(--dash-text);
+  }
+  .tip strong {
+    display: block;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip span {
+    display: block;
+    color: var(--dash-muted);
+    margin-bottom: 4px;
+  }
+  .tip .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tip .row i {
+    display: inline-block;
+    width: 12px;
+    height: 2px;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--dash-muted);
+  }
+
+  /* Entrada escalonada */
+  .rep [data-anim] {
+    animation: rise 700ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+  }
+
+  /* ---------- Relatório de uma tela: no computador, tudo cabe na janela ---------- */
+  @media (min-width: 75rem) and (min-height: 44rem) {
+    .rep {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .board {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: 1fr 1fr;
+    }
+    .cols,
+    .plot {
+      min-height: 0;
+    }
+  }
+
+  /* ---------- Telas menores: os painéis empilham ---------- */
+  @media (max-width: 74.99rem) {
+    .strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hero {
+      grid-column: 1 / -1;
+    }
+    .p-meses,
+    .p-cli,
+    .p-heat,
+    .p-frota,
+    .p-mult,
+    .p-scatter {
+      grid-column: span 12;
+    }
+    .hbars {
+      min-height: 260px;
+    }
+    .plot {
+      min-height: 280px;
+    }
+    .heat {
+      min-height: 280px;
+    }
+  }
+  @media (max-width: 40rem) {
+    .strip {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .comp,
+    .comp__legend {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .comp {
+      margin-top: var(--space-3);
+    }
+    .comp__legend {
+      grid-template-columns: 1fr;
+    }
+    .fleet {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .bar {
+      gap: var(--space-3);
+    }
+    .brand {
+      margin-right: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rep [data-anim],
+    .spark .line,
+    .live,
+    .hero__value {
+      animation: none;
+    }
+    .spark .line {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
